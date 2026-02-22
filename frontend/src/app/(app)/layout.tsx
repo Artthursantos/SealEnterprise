@@ -8,7 +8,7 @@ export default function AppLayout({
 }) {
     return (
         <div className="relative flex min-h-screen flex-col max-w-md mx-auto bg-background pb-20">
-            <MobileHeader showSearch />
+            <MobileHeader />
             <main className="flex-1">{children}</main>
             <BottomNav />
         </div>

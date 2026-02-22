@@ -8,7 +8,7 @@ interface MobileHeaderProps {
 }
 
 export default function MobileHeader({
-  userName = "João Silva",
+  userName = "Erick Santos",
   showSearch = false,
 }: MobileHeaderProps) {
   return (
