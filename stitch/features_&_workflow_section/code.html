@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="pt-br"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#00c298",
+              "background-light": "#f5f8f8",
+              "background-dark": "#0f231f",
+            },
+            fontFamily: {
+              "display": ["Inter", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark antialiased">
+<!-- Header / Navigation -->
+<header class="sticky top-0 z-50 flex items-center bg-white/80 dark:bg-background-dark/80 backdrop-blur-md p-4 border-b border-primary/10 justify-between">
+<div class="flex items-center gap-2">
+<div class="text-primary flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+<span class="material-symbols-outlined text-2xl">approval_delegation</span>
+</div>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold tracking-tight">Seal Enterprise</h2>
+</div>
+<button class="flex items-center justify-center rounded-lg h-10 w-10 bg-transparent text-slate-900 dark:text-slate-100">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</header>
+<main class="max-w-md mx-auto overflow-x-hidden">
+<!-- Hero Section Fragment -->
+<section class="px-4 py-10 bg-white dark:bg-background-dark">
+<div class="flex flex-col gap-6">
+<div class="w-full aspect-[16/9] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 relative">
+<div class="absolute inset-0 bg-gradient-to-tr from-primary/20 to-transparent"></div>
+<span class="material-symbols-outlined text-6xl text-primary/40">leaderboard</span>
+<img class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-60" data-alt="Dashboard showing wholesale price rankings and charts" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvlhL54EDYyjO1s879Stkt6ITlMCp6Uo_cQa7oiKYGG3HElSWoVB_heLhCzAxDWQF80mPEDpsdvreag62SUVQAGhkbWO_uZI6zpgtJJLokzDIRJR99ytaBJBC7Dfo5-A38cjg_scY9eE6UIraj--RZu1bvT0ipYrFMKwDcxAmfp1orbX1OWw9CCT0jsZZEwyqiBnm7yTPzgjxPS07GWo6J6QO6ybdsO4arEINxfuHatlTKnk9Nnwb9izI8efwnTnshZ2t4BqmU-71s"/>
+</div>
+<div class="flex flex-col gap-3">
+<h1 class="text-slate-900 dark:text-slate-100 text-4xl font-black leading-tight tracking-tight">
+                        O maior marketplace <span class="text-primary">B2B</span> de atacado
+                    </h1>
+<p class="text-slate-600 dark:text-slate-400 text-base leading-relaxed">
+                        Conectamos varejistas e distribuidores com ranking de preços em tempo real para maximizar sua margem.
+                    </p>
+<button class="mt-2 flex w-full cursor-pointer items-center justify-center rounded-xl h-12 bg-primary text-slate-900 text-base font-bold transition-all active:scale-[0.98]">
+                        Começar Agora
+                    </button>
+</div>
+</div>
+</section>
+<!-- Workflow Section: Como Funciona -->
+<section class="px-4 py-12 bg-background-light dark:bg-background-dark/50">
+<div class="mb-10 text-center">
+<span class="text-primary font-bold text-xs uppercase tracking-widest bg-primary/10 px-3 py-1 rounded-full">Processo</span>
+<h2 class="text-slate-900 dark:text-slate-100 text-2xl font-bold mt-2">Como funciona</h2>
+</div>
+<div class="relative space-y-0">
+<!-- Vertical Line -->
+<div class="absolute left-6 top-4 bottom-4 w-0.5 bg-slate-200 dark:bg-slate-700"></div>
+<!-- Step 1 -->
+<div class="relative flex gap-6 pb-10">
+<div class="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-800 border-2 border-primary shadow-sm">
+<span class="material-symbols-outlined text-primary font-bold">person_add</span>
+</div>
+<div class="flex flex-col pt-1">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-none">Entre na plataforma</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm mt-2 leading-relaxed">Crie sua conta em segundos e tenha acesso imediato ao painel de distribuidores.</p>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="relative flex gap-6 pb-10">
+<div class="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-800 border-2 border-primary shadow-sm">
+<span class="material-symbols-outlined text-primary font-bold">bar_chart_4_bars</span>
+</div>
+<div class="flex flex-col pt-1">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-none">Compare preços</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm mt-2 leading-relaxed">Visualize o ranking dos melhores fornecedores atualizado a cada minuto.</p>
+<div class="mt-3 flex items-center gap-2 text-[10px] font-bold text-primary uppercase">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+                            Live Updates
+                        </div>
+</div>
+</div>
+<!-- Step 3 -->
+<div class="relative flex gap-6">
+<div class="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-800 border-2 border-primary shadow-sm">
+<span class="material-symbols-outlined text-primary font-bold">chat</span>
+</div>
+<div class="flex flex-col pt-1">
+<h3 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-none">Peça pelo WhatsApp</h3>
+<p class="text-slate-600 dark:text-slate-400 text-sm mt-2 leading-relaxed">Finalize seu pedido de forma prática diretamente com o fornecedor escolhido.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Grid: Funcionalidades -->
+<section class="px-4 py-12 bg-white dark:bg-background-dark">
+<div class="mb-8">
+<h2 class="text-slate-900 dark:text-slate-100 text-2xl font-bold tracking-tight">Funcionalidades</h2>
+<p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Tecnologia de ponta para o seu negócio.</p>
+</div>
+<div class="grid grid-cols-1 gap-4">
+<!-- Card 1 -->
+<div class="p-5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col gap-3 group transition-all hover:border-primary/30">
+<div class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined">trending_up</span>
+</div>
+<div>
+<h4 class="text-slate-900 dark:text-slate-100 font-bold text-base">Ranking em tempo real</h4>
+<p class="text-slate-600 dark:text-slate-400 text-sm mt-1 leading-relaxed">
+                            Algoritmo inteligente que organiza fornecedores pelo menor preço e melhor prazo de entrega.
+                        </p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="p-5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col gap-3 transition-all hover:border-primary/30">
+<div class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined">inventory_2</span>
+</div>
+<div>
+<h4 class="text-slate-900 dark:text-slate-100 font-bold text-base">Estoque ao vivo</h4>
+<p class="text-slate-600 dark:text-slate-400 text-sm mt-1 leading-relaxed">
+                            Integração direta com o ERP dos distribuidores para garantir que o produto esteja disponível.
+                        </p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="p-5 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col gap-3 transition-all hover:border-primary/30">
+<div class="h-10 w-10 flex items-center justify-center rounded-lg bg-primary/10 text-primary">
+<span class="material-symbols-outlined">smart_toy</span>
+</div>
+<div>
+<h4 class="text-slate-900 dark:text-slate-100 font-bold text-base">Pedidos automatizados</h4>
+<p class="text-slate-600 dark:text-slate-400 text-sm mt-1 leading-relaxed">
+                            Geração automática de ordens de compra e envio sincronizado para múltiplos fornecedores.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Final CTA Section -->
+<section class="px-4 py-12">
+<div class="bg-primary rounded-2xl p-8 text-center shadow-xl shadow-primary/20 relative overflow-hidden">
+<div class="absolute -right-4 -top-4 size-24 bg-white/10 rounded-full blur-2xl"></div>
+<div class="absolute -left-4 -bottom-4 size-24 bg-black/5 rounded-full blur-2xl"></div>
+<h2 class="text-slate-900 text-2xl font-black leading-tight">Pronto para economizar?</h2>
+<p class="text-slate-900/70 text-sm mt-2 font-medium">Junte-se a mais de 2.000 varejistas no Brasil.</p>
+<button class="mt-6 w-full py-4 px-6 bg-slate-900 text-white font-bold rounded-xl shadow-lg transition-transform active:scale-95">
+                    Quero Testar Grátis
+                </button>
+</div>
+</section>
+<div class="h-20"></div> <!-- Spacer for Bottom Nav -->
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-background-dark/95 backdrop-blur-md border-t border-slate-100 dark:border-slate-800 pb-safe">
+<div class="flex max-w-md mx-auto h-16 items-center">
+<a class="flex flex-1 flex-col items-center justify-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined fill-1">home</span>
+<span class="text-[10px] font-bold">Início</span>
+</a>
+<a class="flex flex-1 flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">search</span>
+<span class="text-[10px] font-bold">Explorar</span>
+</a>
+<a class="flex flex-1 flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="text-[10px] font-bold">Pedidos</span>
+</a>
+<a class="flex flex-1 flex-col items-center justify-center gap-1 text-slate-400 dark:text-slate-500" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-bold">Perfil</span>
+</a>
+</div>
+</nav>
+</body></html>

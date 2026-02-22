@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Retailer Dashboard - Seal Enterprise (Variant 2)</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#00C49A",
+                        "neutral-warm": "#F9F8F6",
+                        "surface": "#FFFFFF",
+                        "accent-gold": "#C5A059"
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer base {
+            body { 
+                font-family: 'Inter', sans-serif;
+                -webkit-font-smoothing: antialiased;
+            }
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .premium-shadow {
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-neutral-warm text-slate-900 font-display">
+<div class="relative flex min-h-screen w-full flex-col max-w-md mx-auto bg-neutral-warm pb-28">
+<header class="sticky top-0 z-50 bg-neutral-warm/90 backdrop-blur-xl px-5 pt-6 pb-3">
+<div class="flex items-center justify-between mb-5">
+<div class="flex items-center gap-3">
+<div class="size-11 rounded-full p-0.5 bg-gradient-to-tr from-primary to-emerald-400">
+<div class="w-full h-full rounded-full overflow-hidden border-2 border-white">
+<img alt="User Avatar" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFVVLIMQhefySvzXs7RubfzGaUCvlCrfkhaX3vojLZrBGgm2zzTs8rlD9wElymTpE9TsdP_XbK-pfCIaE-Wedc23ri1237TwCZlsfAmv8IKhh1pGz3uTc00wkYtQabrICf-21Be3TzJKTx2E7tCqVcDGI1sYel698xWgl4kj9jZSkpBR95V6kmaZ5kYo0A2YIXpsr5W0cxcIfatwYSh323F05wwstABhqWdKwqGLwQpmoi-Dj90iHMOdFurn161M3j0LqG_TeSF9aB"/>
+</div>
+</div>
+<div>
+<p class="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">Bem-vindo de volta</p>
+<h1 class="text-xl font-bold leading-none text-slate-800">João Silva</h1>
+</div>
+</div>
+<button class="relative p-2.5 bg-white rounded-full premium-shadow transition-transform active:scale-95">
+<span class="material-symbols-outlined text-slate-600 text-[22px]">notifications</span>
+<span class="absolute top-2.5 right-2.5 size-2.5 bg-primary rounded-full border-2 border-white"></span>
+</button>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full bg-white border-none rounded-2xl py-4 pl-12 pr-4 text-sm premium-shadow focus:ring-2 focus:ring-primary/30 transition-all placeholder:text-slate-400 font-medium" placeholder="Buscar modelos, marcas ou fornecedores..." type="text"/>
+</div>
+</header>
+<section class="mt-4">
+<div class="flex overflow-x-auto gap-4 px-5 no-scrollbar py-2">
+<div class="flex-shrink-0 w-44 bg-primary p-5 rounded-2xl shadow-lg shadow-primary/20 text-white">
+<div class="flex items-center justify-between mb-3">
+<span class="material-symbols-outlined text-white/80">trending_up</span>
+</div>
+<p class="text-[11px] font-medium text-white/70 uppercase tracking-wide">Economia no Mês</p>
+<p class="text-xl font-bold">R$ 1.250,00</p>
+<div class="mt-2 inline-flex items-center bg-white/20 px-2 py-0.5 rounded text-[10px] font-bold">
+                        +12% vs. anterior
+                    </div>
+</div>
+<div class="flex-shrink-0 w-40 bg-white p-5 rounded-2xl premium-shadow border border-slate-100">
+<div class="flex items-center justify-between mb-3">
+<span class="material-symbols-outlined text-slate-400">package_2</span>
+</div>
+<p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">Pedidos Ativos</p>
+<p class="text-xl font-bold text-slate-800">05</p>
+<p class="text-[10px] text-slate-400 font-medium mt-1">3 em trânsito</p>
+</div>
+<div class="flex-shrink-0 w-40 bg-white p-5 rounded-2xl premium-shadow border border-slate-100">
+<div class="flex items-center justify-between mb-3">
+<span class="material-symbols-outlined text-slate-400">shopping_cart</span>
+</div>
+<p class="text-[11px] font-medium text-slate-500 uppercase tracking-wide">No Carrinho</p>
+<p class="text-xl font-bold text-slate-800">12 itens</p>
+<p class="text-[10px] text-slate-400 font-medium mt-1">Pronto p/ checkout</p>
+</div>
+</div>
+</section>
+<section class="mt-10 px-5">
+<div class="flex items-center justify-between mb-5">
+<h2 class="text-xl font-bold tracking-tight">Melhores Preços Agora</h2>
+<a class="text-primary text-xs font-bold flex items-center gap-1 group" href="#">
+                    Ver catálogo <span class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</a>
+</div>
+<div class="space-y-4">
+<div class="group relative bg-white p-4 rounded-3xl premium-shadow border border-slate-50 flex flex-col gap-4 overflow-hidden">
+<div class="relative w-full aspect-[16/9] bg-slate-50 rounded-2xl flex items-center justify-center p-6 overflow-hidden">
+<img alt="iPhone 15" class="h-full object-contain transform group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSvsPVpsvWTW_gpODAAhf9G-_Keb6F6mqx-siO3NP-CI-9q8bK4Xz_WeG3XcVdb2YBsOv_qxqUAHQebNMzITt_0y84RgZDpBDe8HApm66z9vpeVpp5Yzh7p83MJgpw6oEFMlHU7xr7TMJMrdcd_GjAdrZDkFCOZjlmu9BnzPH2dnfcDSoP243wZ47DgS8tEjOSjltw9EtnJWdt_AQv6dN2HVwJQqmanVRAQWy85YOEYrTy9mYHPtZOSKv7OQ38JV5jP0t_Er2GwmY1"/>
+<div class="absolute top-3 left-3">
+<span class="bg-accent-gold text-white text-[10px] font-bold px-3 py-1.5 rounded-full shadow-lg shadow-accent-gold/20 flex items-center gap-1">
+<span class="material-symbols-outlined text-xs">workspace_premium</span>
+                                MELHOR PREÇO
+                            </span>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<h3 class="text-base font-bold text-slate-800">iPhone 15 Pro Max</h3>
+<p class="text-xs text-slate-400 font-medium">Dist: Global Tech Solutions</p>
+<div class="flex items-center gap-3 mt-2">
+<p class="text-xl font-bold text-primary leading-none">R$ 6.890</p>
+<p class="text-sm text-slate-300 line-through leading-none">R$ 7.200</p>
+</div>
+</div>
+<button class="size-12 rounded-2xl bg-primary text-white flex items-center justify-center shadow-lg shadow-primary/30 active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-2xl font-bold">add</span>
+</button>
+</div>
+</div>
+<div class="group relative bg-white p-4 rounded-3xl premium-shadow border border-slate-50 flex flex-col gap-4 overflow-hidden">
+<div class="relative w-full aspect-[16/9] bg-slate-50 rounded-2xl flex items-center justify-center p-6 overflow-hidden">
+<img alt="iPhone 14" class="h-full object-contain transform group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuABtu8vtVQJHuLjZlDssyvJZE-tivlFzLj-_4HR-a65s93TzPiBuuhyq89DjqBuMp34kyHABUAft2IrINUCgILCozMdHF-7-Het6NGLju56DDH8GJPliPKfuqPhoyacMEtFm-VSFMaDo9T6hE-ctvKwjhh3QC6wccqrH4r9xnCymzTRueCjyDtTRGB7DZ3Vyl6_dkSYIWkhe8GkhEqKWziEfNq7ic38_ieQu635azkKl89nsUMc6kH4hQmtWM3mdEVRWam1Aixnk65B"/>
+</div>
+<div class="flex justify-between items-end">
+<div>
+<h3 class="text-base font-bold text-slate-800">iPhone 14 128GB</h3>
+<p class="text-xs text-slate-400 font-medium">Dist: Apple Official Center</p>
+<div class="flex items-center gap-3 mt-2">
+<p class="text-xl font-bold text-slate-800 leading-none">R$ 4.120</p>
+<span class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2 py-0.5 rounded-md">↓ 5% HOJE</span>
+</div>
+</div>
+<button class="size-12 rounded-2xl bg-white border-2 border-primary text-primary flex items-center justify-center active:scale-90 transition-transform">
+<span class="material-symbols-outlined text-2xl font-bold">add</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<section class="mt-10 px-5">
+<h2 class="text-xl font-bold mb-5 tracking-tight">Pedidos Recentes</h2>
+<div class="bg-white rounded-3xl premium-shadow border border-slate-50 overflow-hidden divide-y divide-slate-50">
+<div class="p-5 flex items-center justify-between active:bg-slate-50 transition-colors">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<p class="text-sm font-bold text-slate-800">#ORD-90124</p>
+</div>
+<p class="text-xs text-slate-500 font-medium">12 x iPhone 15 Pro</p>
+</div>
+<div class="flex flex-col items-end gap-2">
+<span class="bg-primary text-white text-[10px] font-black px-3 py-1.5 rounded-lg tracking-widest uppercase">
+                            EM TRÂNSITO
+                        </span>
+<p class="text-[10px] text-slate-400 font-semibold uppercase tracking-tighter">Chega amanhã</p>
+</div>
+</div>
+<div class="p-5 flex items-center justify-between active:bg-slate-50 transition-colors">
+<div>
+<div class="flex items-center gap-2 mb-1">
+<p class="text-sm font-bold text-slate-800">#ORD-89942</p>
+</div>
+<p class="text-xs text-slate-500 font-medium">05 x iPad Air M2</p>
+</div>
+<div class="flex flex-col items-end gap-2">
+<span class="bg-amber-400 text-amber-950 text-[10px] font-black px-3 py-1.5 rounded-lg tracking-widest uppercase">
+                            AGUARDANDO
+                        </span>
+<p class="text-[10px] text-slate-400 font-semibold uppercase tracking-tighter">Aguardando Pagto</p>
+</div>
+</div>
+</div>
+</section>
+<section class="mt-10 mb-6">
+<div class="px-5 flex items-center justify-between mb-5">
+<h2 class="text-xl font-bold tracking-tight">Fornecedores Premium</h2>
+</div>
+<div class="flex overflow-x-auto gap-8 px-5 no-scrollbar pb-6">
+<div class="flex flex-col items-center gap-3">
+<div class="size-16 rounded-3xl bg-white premium-shadow flex items-center justify-center border border-slate-50 p-3">
+<img alt="Supplier Logo 1" class="w-full h-full object-contain grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIKz1dyXXJxZ7GiliPpOEePyLuhW7K74yVjYFaZE3dZ04Hm2kf-rnIkKgkNYD8ldj08_RE8JlhFtWC9wkbHMIwZ3htazDF87KbwJFYJ3CvqeJCj9thVmEw1mjOuSepH5KosB7vBSErRDbcLPxWxTUbfy7Yfn0y1aRduQUTAD6B9LQdo5vAuOu97JouOcT406ZYseA8uh0v4u9Bw9GsIx1uuoisvElHbLwB5GTPzsGsFHnRds8h3RzVtlFERNnK2RsVxv62fLXc8vQq"/>
+</div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Global</p>
+</div>
+<div class="flex flex-col items-center gap-3">
+<div class="size-16 rounded-3xl bg-white premium-shadow flex items-center justify-center border border-slate-50 p-3">
+<img alt="Supplier Logo 2" class="w-full h-full object-contain grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCRPVZBBU4uUD7EezWlatV70dBkisn3fyuHAqiB-2vaDDuqWnHzh9XN7F1UtyHPZhwgcMnbnlt_A886yWud3UuGzOC7FYu8whsD9_QHcsCkJLWELeOT86FN8KykdxXuT2Vg0-pz6znw8u_BO3NsyqFCm1aSl1oinR8-Vw0MdnczuWZ-4WyZDjgacO7qa1Kx3opRxZstXtDYtKGFUJ_OFYwweHmck9oncLTDQ-WHXsxxxjXNJFIZjLWfw3aOsXt8LXTz9_Egb_7tmkcU"/>
+</div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Apple</p>
+</div>
+<div class="flex flex-col items-center gap-3">
+<div class="size-16 rounded-3xl bg-white premium-shadow flex items-center justify-center border border-slate-50 p-3">
+<img alt="Supplier Logo 3" class="w-full h-full object-contain grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB63JAqk1DMOwxdjaNgzVVALv0oMdKrIW8Ef3pdqxHS4RExb6TREyrlrOQMEQgdXz1JzptXiDNg-qmngcf0Z5_j986xCU0TSI67ouXPkTYG733Y5shMWjx8XC5IfHZyCM23AqQn_9iN7ENTsaUskYxaEd7hjeYmQaZDojKClauNzWWIISAk0RBPckqzPQRnzVjBWqBMDaaagBJ5OwnFjeeogjAyHaVipmKIqezf-s_h_0nI-LMpEdzOfd7YLUtnpdNFOSYPg78o5Xfi"/>
+</div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Logis</p>
+</div>
+<div class="flex flex-col items-center gap-3">
+<div class="size-16 rounded-3xl bg-white premium-shadow flex items-center justify-center border border-slate-50 p-3">
+<img alt="Supplier Logo 4" class="w-full h-full object-contain grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfbxnRhKH4qSql6xZACGHmEPdHMh6_CMU3QzMJPZM0HHg0FjK8VGcs_kcez2NyevzKYZuRbpLIjitYNC2wbLcPG2Vg01dXPU1mJZx2d6syiu7CA1KZJ9zY9lhiqYtD-KWeqpqAlHNJcd5dXy20gFV0wy0dd3mNxR37VUFh0M_3ARqSk_2MMU3UmB9hSaXKMhrfzHpEPeFFgckxs--2rJVW8Vs0wDRKm7SQuquTOJ6-Okw8s4SlNU4q-Mrn7SahZncOypmAGgCc-UaC"/>
+</div>
+<p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">China</p>
+</div>
+</div>
+</section>
+<nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/80 backdrop-blur-2xl border-t border-slate-100 px-8 pt-4 pb-8 flex justify-between items-center z-50">
+<a class="flex flex-col items-center gap-1.5 text-primary" href="#">
+<span class="material-symbols-outlined text-[26px] font-variation-fill">home</span>
+<span class="text-[10px] font-black uppercase tracking-tighter">Início</span>
+</a>
+<a class="flex flex-col items-center gap-1.5 text-slate-300 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[26px]">inventory_2</span>
+<span class="text-[10px] font-black uppercase tracking-tighter">Estoque</span>
+</a>
+<a class="flex flex-col items-center gap-1.5 text-slate-300 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[26px]">receipt_long</span>
+<span class="text-[10px] font-black uppercase tracking-tighter">Pedidos</span>
+</a>
+<a class="flex flex-col items-center gap-1.5 text-slate-300 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[26px]">person</span>
+<span class="text-[10px] font-black uppercase tracking-tighter">Perfil</span>
+</a>
+</nav>
+<div class="fixed bottom-2 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-slate-200 rounded-full z-[60]"></div>
+</div>
+
+</body></html>
