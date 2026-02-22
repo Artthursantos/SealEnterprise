@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { mockOrders } from "@/data/mock/orders";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +26,15 @@ export default function RecentOrdersList() {
 
   return (
     <section className="mt-10 px-5">
-      <h2 className="text-xl font-bold mb-5 tracking-tight">Pedidos Recentes</h2>
+      <div className="flex items-center justify-between mb-5">
+        <h2 className="text-xl font-bold tracking-tight">Meus Pedidos</h2>
+        <Link
+          href="/pedidos"
+          className="text-xs font-semibold text-brand-primary hover:underline"
+        >
+          Ver todos →
+        </Link>
+      </div>
       <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-card border border-slate-50 dark:border-slate-800 overflow-hidden divide-y divide-slate-50 dark:divide-slate-800">
         {recent.map((order) => {
           const status = statusMap[order.status] ?? {
@@ -38,8 +47,9 @@ export default function RecentOrdersList() {
             : order.supplierName;
 
           return (
-            <div
+            <Link
               key={order.id}
+              href="/pedidos"
               className="p-5 flex items-center justify-between active:bg-slate-50 dark:active:bg-slate-800 transition-colors"
             >
               <div>
@@ -63,7 +73,7 @@ export default function RecentOrdersList() {
                   </p>
                 )}
               </div>
-            </div>
+            </Link>
           );
         })}
       </div>
