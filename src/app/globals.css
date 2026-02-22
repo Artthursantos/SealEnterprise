@@ -2,26 +2,109 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(0, 194, 152, 0.1);
+  }
+
+  .shimmer-bg {
+    background: linear-gradient(90deg,
+        rgba(0, 194, 152, 0.0) 0%,
+        rgba(0, 194, 152, 0.15) 50%,
+        rgba(0, 194, 152, 0.0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s linear infinite;
+  }
+}
+
+@layer base {
+  :root {
+    /* ─── Seal Enterprise — Light Theme ──────────────── */
+    /* Primary: teal #00C298 → hsl(166, 100%, 38%) */
+    --background: 180 14% 97%;
+    /* #F5F8F8 */
+    --foreground: 168 27% 8%;
+    /* #0F1A18 */
+    --card: 0 0% 100%;
+    --card-foreground: 168 27% 8%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 168 27% 8%;
+    --primary: 166 100% 38%;
+    /* #00C298 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 180 14% 97%;
+    --secondary-foreground: 168 27% 8%;
+    --muted: 210 16% 93%;
+    --muted-foreground: 215 16% 47%;
+    /* #64748B */
+    --accent: 166 100% 94%;
+    /* very light teal tint */
+    --accent-foreground: 166 100% 25%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 166 100% 92%;
+    /* rgba(0,194,152,0.12) approx */
+    --input: 210 16% 93%;
+    --ring: 166 100% 38%;
+    --chart-1: 166 100% 38%;
+    --chart-2: 173 58% 39%;
+    --chart-3: 197 37% 24%;
+    --chart-4: 37 90% 55%;
+    /* gold */
+    --chart-5: 0 85% 60%;
+    /* red */
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* ─── Seal Enterprise — Dark Theme (footer areas) ── */
+    --background: 168 40% 10%;
+    /* #0F231F */
+    --foreground: 0 0% 98%;
+    --card: 168 35% 13%;
+    --card-foreground: 0 0% 98%;
+    --popover: 168 35% 13%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 166 100% 38%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 168 30% 18%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 168 30% 18%;
+    --muted-foreground: 215 16% 63%;
+    --accent: 168 30% 18%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 168 30% 18%;
+    --input: 168 30% 18%;
+    --ring: 166 100% 38%;
+    --chart-1: 166 100% 38%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
   }
 }
