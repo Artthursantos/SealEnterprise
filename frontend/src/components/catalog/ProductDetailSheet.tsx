@@ -185,7 +185,7 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             variant="full"
             size="md"
             produto={product.model}
-            preco={totalEstimated}
+            preco={bestSupplier?.price ?? 0}
             fornecedor={bestSupplier?.supplierName ?? ""}
             quantidade={qty}
             label="Fechar Pedido via WhatsApp"
