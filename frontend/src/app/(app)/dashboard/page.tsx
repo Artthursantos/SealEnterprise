@@ -1,9 +1,17 @@
+import KpiCards from "@/components/dashboard/KpiCards";
+import BestPricesWidget from "@/components/dashboard/BestPricesWidget";
+import RecentOrdersList from "@/components/dashboard/RecentOrdersList";
+import SuppliersRow from "@/components/dashboard/SuppliersRow";
+import WelcomeHeader from "@/components/dashboard/WelcomeHeader";
+
 export default function DashboardPage() {
     return (
-        <div className="p-4">
-            <p className="text-brand-text-muted text-sm text-center py-10">
-                Dashboard — Em breve (Etapa 5)
-            </p>
+        <div className="pb-10">
+            <WelcomeHeader />
+            <KpiCards />
+            <BestPricesWidget />
+            <SuppliersRow />
+            <RecentOrdersList />
         </div>
     );
 }

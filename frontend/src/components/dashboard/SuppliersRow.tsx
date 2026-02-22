@@ -1,4 +1,39 @@
-// TODO: Implement SuppliersRow (Etapas 2-7)
+import { Plus } from "lucide-react";
+import { mockSuppliers } from "@/data/mock/suppliers";
+
 export default function SuppliersRow() {
-  return null;
+  return (
+    <section className="mt-10 mb-6">
+      <div className="px-5 flex items-center justify-between mb-5">
+        <h2 className="text-xl font-bold tracking-tight">Fornecedores Premium</h2>
+      </div>
+
+      <div className="flex overflow-x-auto gap-8 px-5 no-scrollbar pb-6">
+        {mockSuppliers.map((supplier) => {
+          const shortName = supplier.name.split(" ")[0];
+
+          return (
+            <div key={supplier.id} className="flex flex-col items-center gap-3 flex-shrink-0">
+              <div className="relative">
+                <div className="size-16 rounded-3xl bg-white dark:bg-slate-900 shadow-card flex items-center justify-center border border-slate-100 dark:border-slate-800 p-3">
+                  <span
+                    className="text-lg font-black"
+                    style={{ color: supplier.color }}
+                  >
+                    {supplier.initials}
+                  </span>
+                </div>
+                <button className="absolute -bottom-1 -right-1 size-7 bg-brand-primary text-white rounded-full flex items-center justify-center shadow-lg border-2 border-white dark:border-slate-900 active:scale-90 transition-transform">
+                  <Plus className="w-3.5 h-3.5" strokeWidth={3} />
+                </button>
+              </div>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                {shortName}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 }

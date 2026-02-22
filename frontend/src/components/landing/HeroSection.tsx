@@ -2,9 +2,9 @@ import Link from "next/link";
 import { ArrowRight, TrendingDown, ShieldCheck, Zap } from "lucide-react";
 
 const rankedSuppliers = [
-  { initial: "A", name: "Distribuidora Aliança", stock: "1.200 un.", price: "R$ 18,90", best: true },
-  { initial: "B", name: "Logística Brasil Sul", stock: "450 un.", price: "R$ 19,45", best: false },
-  { initial: "M", name: "Master Atacado", stock: "2.100 un.", price: "R$ 20,10", best: false },
+  { initial: "A", name: "Distribuidora Aliança", stock: "124 un.", price: "R$ 4.950,30", best: true },
+  { initial: "B", name: "Logística Brasil Sul", stock: "96 un.", price: "R$ 5.120,45", best: false },
+  { initial: "M", name: "Master Atacado", stock: "75 un.", price: "R$ 5.220,10", best: false },
 ];
 
 export default function HeroSection() {
@@ -77,10 +77,10 @@ export default function HeroSection() {
                 <div
                   key={i}
                   className={`flex items-center justify-between p-4 rounded-xl border transition-colors relative ${s.best
-                      ? "border-2 border-brand-primary bg-brand-primary/5"
-                      : i === 2
-                        ? "border border-slate-100 dark:border-slate-800 opacity-60"
-                        : "border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    ? "border-2 border-brand-primary bg-brand-primary/5"
+                    : i === 2
+                      ? "border border-slate-100 dark:border-slate-800 opacity-60"
+                      : "border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
                     }`}
                 >
                   {s.best && (
