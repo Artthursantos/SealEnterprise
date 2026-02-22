@@ -1,3 +1,6 @@
+import MobileHeader from "@/components/layout/MobileHeader";
+import BottomNav from "@/components/layout/BottomNav";
+
 export default function AppLayout({
     children,
 }: {
@@ -5,7 +8,9 @@ export default function AppLayout({
 }) {
     return (
         <div className="relative flex min-h-screen flex-col max-w-md mx-auto bg-background pb-20">
-            {children}
+            <MobileHeader showSearch />
+            <main className="flex-1">{children}</main>
+            <BottomNav />
         </div>
     );
 }
