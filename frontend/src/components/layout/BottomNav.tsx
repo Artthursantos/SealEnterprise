@@ -2,20 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Store, ShoppingCart, User } from "lucide-react";
+import {
+  LayoutDashboard,
+  Store,
+  ShoppingCart,
+  User,
+  BarChart2,
+  Package,
+} from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
+import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
 
-const tabs = [
+const compradorTabs = [
   { href: "/dashboard", label: "Início", Icon: LayoutDashboard },
   { href: "/catalogo", label: "Catálogo", Icon: Store },
   { href: "/carrinho", label: "Carrinho", Icon: ShoppingCart },
   { href: "/perfil", label: "Perfil", Icon: User },
 ];
 
+const fornecedorTabs = [
+  { href: "/dashboard", label: "Início", Icon: LayoutDashboard },
+  { href: "/rivais", label: "Rivais", Icon: BarChart2 },
+  { href: "/meus-produtos", label: "Produtos", Icon: Package },
+  { href: "/perfil", label: "Perfil", Icon: User },
+];
+
 export default function BottomNav() {
   const pathname = usePathname();
   const totalItems = useCartStore((s) => s.totalItems);
+  const role = useAuthStore((s) => s.user?.role ?? "comprador");
+
+  const tabs = role === "fornecedor" ? fornecedorTabs : compradorTabs;
 
   return (
     <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/80 backdrop-blur-2xl border-t border-slate-100 px-6 pt-3 pb-8 flex justify-between items-center z-50">
