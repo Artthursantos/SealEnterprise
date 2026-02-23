@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
-import { Eye, EyeOff, Shield, ShoppingBag, Store } from "lucide-react";
+import { Eye, EyeOff, ShoppingBag, Store, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
 type Role = "comprador" | "fornecedor";
 
@@ -42,7 +43,7 @@ export default function RegistroPage() {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen px-5 text-center gap-4">
                 <div className="w-16 h-16 rounded-full bg-brand-primary/10 flex items-center justify-center">
-                    <Shield className="w-8 h-8 text-brand-primary" />
+                    <CheckCircle2 className="w-8 h-8 text-brand-primary" />
                 </div>
                 <h2 className="text-xl font-black text-slate-900 dark:text-white">Conta criada!</h2>
                 <p className="text-sm text-slate-500 max-w-xs">
@@ -62,13 +63,8 @@ export default function RegistroPage() {
     return (
         <div className="flex flex-col items-center justify-center min-h-screen px-5 py-12">
             {/* Logo */}
-            <div className="flex items-center gap-2 mb-10">
-                <div className="w-9 h-9 rounded-xl bg-brand-primary flex items-center justify-center">
-                    <Shield className="w-5 h-5 text-white" strokeWidth={2.5} />
-                </div>
-                <span className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                    Seal<span className="text-brand-primary">Enterprise</span>
-                </span>
+            <div className="mb-10">
+                <SealEnterpriseLogo height={28} />
             </div>
 
             <div className="w-full max-w-sm">
