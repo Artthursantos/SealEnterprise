@@ -1,16 +1,17 @@
 "use client";
 
 import { Bell } from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
 
 interface MobileHeaderProps {
-  userName?: string;
   showSearch?: boolean;
 }
 
 export default function MobileHeader({
-  userName = "Erick Santos",
   showSearch = false,
 }: MobileHeaderProps) {
+  const user = useAuthStore((s) => s.user);
+  const userName = user?.name ?? "Usuário";
   return (
     <header className="sticky top-0 z-50 bg-[#F5F8F8]/90 backdrop-blur-xl px-5 pt-6 pb-3">
       <div className="flex items-center justify-between">

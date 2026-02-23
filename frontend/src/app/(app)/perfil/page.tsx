@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/authStore";
 import {
     Bell,
     ChevronRight,
@@ -8,17 +9,27 @@ import {
     Info,
     Lock,
     LogOut,
+    PackageSearch,
     Shield,
+    ShoppingBag,
     Star,
+    Store,
 } from "lucide-react";
 
-const USER = {
-    name: "Erick Santos",
-    email: "erick@minhaloja.com.br",
-    company: "Minha Loja LTDA",
-    plan: "Profissional",
-    memberSince: "Jan 2024",
-};
+const roleConfig = {
+    comprador: {
+        label: "Comprador",
+        Icon: ShoppingBag,
+        className: "from-blue-500/10 to-teal-400/10 border-blue-400/20 text-blue-600 dark:text-blue-400",
+        iconClassName: "text-blue-500 fill-blue-500",
+    },
+    fornecedor: {
+        label: "Fornecedor",
+        Icon: Store,
+        className: "from-amber-500/10 to-orange-400/10 border-amber-400/20 text-amber-600 dark:text-amber-400",
+        iconClassName: "text-amber-500 fill-amber-500",
+    },
+} as const;
 
 function Avatar({ name }: { name: string }) {
     return (
@@ -83,28 +94,59 @@ function SettingsRow({ Icon, label, description, danger = false, onClick }: Sett
 }
 
 export default function PerfilPage() {
+    const user = useAuthStore((s) => s.user);
+    const clearUser = useAuthStore((s) => s.clearUser);
+
+    if (!user) {
+        return (
+            <div className="flex flex-col items-center justify-center gap-3 py-24 px-6 text-center">
+                <PackageSearch className="w-12 h-12 text-slate-300" />
+                <p className="text-sm text-slate-400">Nenhum usuário autenticado.</p>
+            </div>
+        );
+    }
+
+    const role = roleConfig[user.role];
+    const RoleIcon = role.Icon;
+
     return (
         <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28">
             {/* Hero do perfil */}
             <div className="bg-white dark:bg-slate-900 px-5 pt-8 pb-6 flex flex-col items-center text-center gap-3 shadow-card">
-                <Avatar name={USER.name} />
+                <Avatar name={user.name} />
                 <div>
                     <h1 className="text-xl font-black text-slate-900 dark:text-white leading-tight">
-                        {USER.name}
+                        {user.name}
                     </h1>
-                    <p className="text-sm text-slate-500 mt-0.5">{USER.email}</p>
-                    <p className="text-xs text-slate-400 mt-0.5">{USER.company}</p>
+                    <p className="text-sm text-slate-500 mt-0.5">{user.email}</p>
+                    {user.company && (
+                        <p className="text-xs text-slate-400 mt-0.5">{user.company}</p>
+                    )}
                 </div>
 
-                {/* Plan badge */}
-                <div className="flex items-center gap-1.5 bg-gradient-to-r from-brand-primary/10 to-emerald-400/10 border border-brand-primary/20 rounded-full px-4 py-1.5">
-                    <Star className="w-3.5 h-3.5 text-brand-primary fill-brand-primary" />
-                    <span className="text-xs font-bold text-brand-primary">
-                        Plano {USER.plan}
-                    </span>
+                {/* Badges: role + plano */}
+                <div className="flex items-center gap-2 flex-wrap justify-center">
+                    {/* Role badge */}
+                    <div
+                        className={cn(
+                            "flex items-center gap-1.5 bg-gradient-to-r border rounded-full px-3.5 py-1.5",
+                            role.className
+                        )}
+                    >
+                        <RoleIcon className={cn("w-3.5 h-3.5", role.iconClassName)} />
+                        <span className="text-xs font-bold">{role.label}</span>
+                    </div>
+
+                    {/* Plan badge */}
+                    <div className="flex items-center gap-1.5 bg-gradient-to-r from-brand-primary/10 to-emerald-400/10 border border-brand-primary/20 rounded-full px-3.5 py-1.5">
+                        <Star className="w-3.5 h-3.5 text-brand-primary fill-brand-primary" />
+                        <span className="text-xs font-bold text-brand-primary">
+                            Plano {user.planName}
+                        </span>
+                    </div>
                 </div>
 
-                <p className="text-xs text-slate-400">Membro desde {USER.memberSince}</p>
+                <p className="text-xs text-slate-400">Membro desde {user.memberSince}</p>
             </div>
 
             {/* Seção: Conta */}
@@ -116,7 +158,7 @@ export default function PerfilPage() {
                     <SettingsRow
                         Icon={Shield}
                         label="Plano & Assinatura"
-                        description={`Plano ${USER.plan} ativo`}
+                        description={`Plano ${user.planName} ativo`}
                     />
                     <SettingsRow
                         Icon={Bell}
@@ -157,6 +199,7 @@ export default function PerfilPage() {
                         Icon={LogOut}
                         label="Sair da conta"
                         danger
+                        onClick={clearUser}
                     />
                 </div>
             </div>
