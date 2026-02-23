@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Shield, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -12,13 +13,8 @@ export default function Navbar() {
       <nav className="sticky top-0 z-50 w-full bg-white/80 dark:bg-[#0F231F]/80 backdrop-blur-md border-b border-brand-primary/10">
         <div className="flex items-center justify-between px-4 h-16 max-w-7xl mx-auto">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="bg-brand-primary p-1.5 rounded-lg">
-              <Shield className="text-white w-5 h-5" />
-            </div>
-            <span className="text-slate-900 dark:text-white font-bold text-lg tracking-tight">
-              Seal Enterprise
-            </span>
+          <Link href="/" className="flex items-center">
+            <SealEnterpriseLogo height={24} />
           </Link>
 
           {/* Desktop links */}

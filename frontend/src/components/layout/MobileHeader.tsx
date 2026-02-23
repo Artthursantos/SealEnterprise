@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
-import SealClubLogo from "@/components/shared/SealClubLogo";
+import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
 interface MobileHeaderProps {
   showSearch?: boolean;
@@ -14,7 +14,7 @@ export default function MobileHeader({
     <header className="sticky top-0 z-50 bg-[#F4F7FC]/90 backdrop-blur-xl px-5 pt-5 pb-3">
       <div className="flex items-center justify-between">
         {/* Logo */}
-        <SealClubLogo height={28} />
+        <SealEnterpriseLogo height={22} />
 
         {/* Notification bell */}
         <button className="relative p-2.5 bg-white rounded-full shadow-card transition-transform active:scale-95">

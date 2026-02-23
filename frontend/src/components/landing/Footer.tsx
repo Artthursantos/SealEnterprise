@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Shield } from "lucide-react";
+import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
 const links = {
   Produto: ["Funcionalidades", "Preços", "Case Studies"],
@@ -44,10 +44,7 @@ export default function Footer() {
         {/* Bottom */}
         <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <div className="bg-brand-primary p-1 rounded-lg">
-              <Shield className="w-4 h-4 text-white" />
-            </div>
-            <span className="text-white font-bold text-base tracking-tight">Seal Enterprise</span>
+            <SealEnterpriseLogo height={18} />
           </div>
           <p className="text-xs text-slate-600 text-center">
             © {new Date().getFullYear()} Seal Enterprise Tecnologia Ltda. Todos os direitos reservados.
