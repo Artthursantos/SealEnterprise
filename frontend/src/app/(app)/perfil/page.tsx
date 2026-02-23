@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
 import {
@@ -94,8 +95,14 @@ function SettingsRow({ Icon, label, description, danger = false, onClick }: Sett
 }
 
 export default function PerfilPage() {
+    const router = useRouter();
     const user = useAuthStore((s) => s.user);
-    const clearUser = useAuthStore((s) => s.clearUser);
+    const signOut = useAuthStore((s) => s.signOut);
+
+    async function handleSignOut() {
+        await signOut();
+        router.replace("/login");
+    }
 
     if (!user) {
         return (
@@ -199,7 +206,7 @@ export default function PerfilPage() {
                         Icon={LogOut}
                         label="Sair da conta"
                         danger
-                        onClick={clearUser}
+                        onClick={handleSignOut}
                     />
                 </div>
             </div>

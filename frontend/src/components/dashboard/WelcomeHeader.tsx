@@ -1,10 +1,11 @@
+"use client";
+
 import { Zap } from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
 
-interface WelcomeHeaderProps {
-  userName?: string;
-}
-
-export default function WelcomeHeader({ userName = "João Silva" }: WelcomeHeaderProps) {
+export default function WelcomeHeader() {
+  const user = useAuthStore((s) => s.user);
+  const firstName = user?.name?.split(" ")[0] ?? "Olá";
   const hour = new Date().getHours();
   const greeting =
     hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
@@ -12,7 +13,7 @@ export default function WelcomeHeader({ userName = "João Silva" }: WelcomeHeade
   return (
     <div className="px-5 pt-2 pb-4">
       <p className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
-        {greeting}, {userName.split(" ")[0]}!
+        {greeting}, {firstName}!
       </p>
       <h2 className="text-lg font-bold text-slate-800 dark:text-white leading-tight mt-0.5">
         O que vamos comprar hoje?
