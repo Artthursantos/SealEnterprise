@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell } from "lucide-react";
-import { useAuthStore } from "@/store/authStore";
+import SealClubLogo from "@/components/shared/SealClubLogo";
 
 interface MobileHeaderProps {
   showSearch?: boolean;
@@ -10,29 +10,11 @@ interface MobileHeaderProps {
 export default function MobileHeader({
   showSearch = false,
 }: MobileHeaderProps) {
-  const user = useAuthStore((s) => s.user);
-  const userName = user?.name ?? "Usuário";
   return (
-    <header className="sticky top-0 z-50 bg-[#F5F8F8]/90 backdrop-blur-xl px-5 pt-6 pb-3">
+    <header className="sticky top-0 z-50 bg-[#F4F7FC]/90 backdrop-blur-xl px-5 pt-5 pb-3">
       <div className="flex items-center justify-between">
-        {/* Avatar + greeting */}
-        <div className="flex items-center gap-3">
-          <div className="size-11 rounded-full p-0.5 bg-gradient-to-tr from-brand-primary to-emerald-400 flex-shrink-0">
-            <div className="w-full h-full rounded-full bg-brand-bg-dark flex items-center justify-center">
-              <span className="text-white font-bold text-base">
-                {userName.charAt(0).toUpperCase()}
-              </span>
-            </div>
-          </div>
-          <div>
-            <p className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
-              Bem-vindo de volta
-            </p>
-            <h1 className="text-xl font-bold leading-none text-slate-800">
-              {userName}
-            </h1>
-          </div>
-        </div>
+        {/* Logo */}
+        <SealClubLogo height={28} />
 
         {/* Notification bell */}
         <button className="relative p-2.5 bg-white rounded-full shadow-card transition-transform active:scale-95">
