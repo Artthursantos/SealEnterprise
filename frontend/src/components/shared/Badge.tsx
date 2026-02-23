@@ -12,7 +12,7 @@ const badgeVariants = cva(
         "low-stock":
           "bg-red-50 text-red-600 border border-red-100",
         "in-transit":
-          "bg-[#00C298]/10 text-[#00C298] border border-[#00C298]/20",
+          "bg-[#1B72C8]/10 text-[#1B72C8] border border-[#1B72C8]/20",
         waiting:
           "bg-amber-50 text-amber-600 border border-amber-100",
         delivered:

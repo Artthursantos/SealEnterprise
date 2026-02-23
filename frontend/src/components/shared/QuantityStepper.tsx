@@ -86,7 +86,7 @@ export default function QuantityStepper({
           aria-label="Aumentar quantidade"
           onClick={increment}
           disabled={value >= max}
-          className="size-10 flex items-center justify-center rounded-lg bg-[#00C298] text-white disabled:opacity-40 active:scale-95 transition-transform shadow-lg shadow-[#00C298]/20"
+          className="size-10 flex items-center justify-center rounded-lg bg-[#1B72C8] text-white disabled:opacity-40 active:scale-95 transition-transform shadow-lg shadow-[#1B72C8]/20"
         >
           <Plus size={16} strokeWidth={2.5} />
         </button>

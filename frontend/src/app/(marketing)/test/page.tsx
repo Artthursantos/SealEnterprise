@@ -140,7 +140,7 @@ export default function TestPage() {
                             showTotal
                         />
                         <div className="flex gap-2 pt-1">
-                            <button className="flex-1 flex items-center justify-center gap-2 h-12 rounded-xl bg-[#00C298] text-white font-bold text-sm active:scale-[0.98] transition-transform">
+                            <button className="flex-1 flex items-center justify-center gap-2 h-12 rounded-xl bg-[#1B72C8] text-white font-bold text-sm active:scale-[0.98] transition-transform">
                                 Adicionar ao Carrinho
                             </button>
                             <WhatsAppButton

@@ -44,7 +44,7 @@ export default function PriceTag({
     <div className={cn("flex flex-col gap-0.5", className)}>
       <div className="flex items-baseline gap-2 flex-wrap">
         {/* Main price — teal */}
-        <span className={cn("text-[#00C298] leading-none", priceSize[size])}>
+        <span className={cn("text-[#1B72C8] leading-none", priceSize[size])}>
           {formatBRL(price)}
         </span>
 

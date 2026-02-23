@@ -5,7 +5,7 @@ export const mockSuppliers: Supplier[] = [
         id: "sup-001",
         name: "TechDistribuidora SP",
         initials: "TD",
-        color: "#00C298",
+        color: "#1B72C8",
         rating: 4.9,
         totalProducts: 312,
         avgDeliveryDays: 2,
