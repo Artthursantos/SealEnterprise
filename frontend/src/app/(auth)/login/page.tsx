@@ -24,7 +24,7 @@ export default function LoginPage() {
         const { error: err } = await signIn(email, password);
         setLoading(false);
         if (err) {
-            setError("E-mail ou senha inválidos.");
+            setError(err);
             return;
         }
         router.replace("/dashboard");

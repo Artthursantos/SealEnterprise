@@ -64,7 +64,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
     signIn: async (email, password) => {
         const supabase = createClient();
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) return { error: error.message };
+        if (error) {
+            if (error.message.toLowerCase().includes("email not confirmed")) {
+                return { error: "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada." };
+            }
+            return { error: "E-mail ou senha inválidos." };
+        }
 
         const { data: { user: sbUser } } = await supabase.auth.getUser();
         if (sbUser) {
