@@ -25,7 +25,7 @@ export default function RecentOrdersList() {
   const recent = mockOrders.slice(0, 3);
 
   return (
-    <section className="mt-10 px-5">
+    <section className="mt-10 px-5 md:mt-0 md:px-0">
       <div className="flex items-center justify-between mb-5">
         <h2 className="text-xl font-bold tracking-tight">Meus Pedidos</h2>
         <Link

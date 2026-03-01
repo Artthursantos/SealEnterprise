@@ -3,8 +3,8 @@ import { mockSuppliers } from "@/data/mock/suppliers";
 
 export default function SuppliersRow() {
   return (
-    <section className="mt-10 mb-6">
-      <div className="px-5 flex items-center justify-between mb-5">
+    <section className="mt-10 mb-6 md:mt-6 md:px-6">
+      <div className="px-5 md:px-0 flex items-center justify-between mb-5">
         <h2 className="text-xl font-bold tracking-tight">Fornecedores Premium</h2>
       </div>
 

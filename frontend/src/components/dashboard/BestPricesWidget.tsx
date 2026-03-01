@@ -12,7 +12,7 @@ function formatBRL(v: number) {
 
 export default function BestPricesWidget() {
   return (
-    <section className="mt-10 px-5">
+    <section className="mt-10 px-5 md:mt-0 md:px-0">
       <div className="flex items-center justify-between mb-5">
         <h2 className="text-xl font-bold tracking-tight">Melhores Preços Agora</h2>
         <Link
@@ -24,7 +24,7 @@ export default function BestPricesWidget() {
         </Link>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-1 md:gap-4">
         {bestProducts.map((product, idx) => {
           const best = product.suppliers.find((s) => s.isBestPrice) ?? product.suppliers[0];
           const isFirst = idx === 0;

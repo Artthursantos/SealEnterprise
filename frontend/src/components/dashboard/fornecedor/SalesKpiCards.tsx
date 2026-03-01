@@ -48,10 +48,10 @@ function KpiCard({ label, value, change, Icon, accent = "bg-brand-primary/10" }:
 export default function SalesKpiCards() {
     const { totalRevenue, revenueChange, ordersReceived, ordersChange, activeProducts, productsChange } = mockSalesKpis;
     return (
-        <section className="px-5 mt-4">
-            <div className="grid grid-cols-2 gap-3">
-                {/* faturamento ocupa linha inteira */}
-                <div className="col-span-2">
+        <section className="px-5 mt-4 md:px-6">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                {/* faturamento ocupa linha inteira no mobile, coluna normal no desktop */}
+                <div className="col-span-2 md:col-span-1">
                     <KpiCard
                         label="Faturamento do mês"
                         value={formatBRL(totalRevenue)}

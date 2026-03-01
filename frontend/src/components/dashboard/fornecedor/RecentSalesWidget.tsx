@@ -27,7 +27,7 @@ export default function RecentSalesWidget() {
     if (mySales.length === 0) return null;
 
     return (
-        <section className="mt-6 px-5 pb-2">
+        <section className="mt-6 px-5 pb-2 md:mt-0 md:px-0">
             <div className="flex items-center justify-between mb-3">
                 <h2 className="text-xl font-bold tracking-tight">Vendas Recentes</h2>
             </div>

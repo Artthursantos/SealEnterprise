@@ -11,7 +11,7 @@ export default function FornecedorWelcomeHeader() {
     const greeting = hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 
     return (
-        <div className="px-5 pt-2 pb-4">
+        <div className="px-5 pt-2 pb-4 md:px-6 md:pt-6 md:pb-5">
             <p className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
                 {greeting}, {firstName}!
             </p>

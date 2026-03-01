@@ -18,7 +18,7 @@ export default function MyProductsWidget() {
         .slice(0, 5);
 
     return (
-        <section className="mt-6 px-5">
+        <section className="mt-6 px-5 md:mt-0 md:px-0">
             <div className="flex items-center justify-between mb-3">
                 <h2 className="text-xl font-bold tracking-tight">Meus Produtos</h2>
                 <Link href="/meus-produtos" className="text-xs font-semibold text-brand-primary hover:underline">

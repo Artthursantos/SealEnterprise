@@ -11,7 +11,7 @@ export default function WelcomeHeader() {
     hour < 12 ? "Bom dia" : hour < 18 ? "Boa tarde" : "Boa noite";
 
   return (
-    <div className="px-5 pt-2 pb-4">
+    <div className="px-5 pt-2 pb-4 md:px-6 md:pt-6 md:pb-5">
       <p className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider">
         {greeting}, {firstName}!
       </p>
@@ -20,7 +20,7 @@ export default function WelcomeHeader() {
       </h2>
 
       {/* Quick-order CTA */}
-      <button className="mt-4 w-full bg-brand-primary text-white font-bold py-4 px-6 rounded-2xl flex items-center justify-between shadow-lg shadow-brand-primary/20 active:scale-[0.98] transition-transform">
+      <button className="mt-4 w-full md:max-w-xs bg-brand-primary text-white font-bold py-4 px-6 rounded-2xl flex items-center justify-between shadow-lg shadow-brand-primary/20 active:scale-[0.98] transition-transform">
         <div className="flex items-center gap-3">
           <Zap className="w-6 h-6" strokeWidth={2.5} />
           <span className="text-base">Pedido Rápido</span>

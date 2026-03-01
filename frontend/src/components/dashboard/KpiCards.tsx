@@ -13,9 +13,9 @@ const inTransit = mockOrders.filter((o) => o.status === "em_transito").length;
 function KpiCardsInner({ totalItems }: { totalItems: number }) {
   return (
     <section className="mt-4">
-      <div className="flex overflow-x-auto gap-4 px-5 no-scrollbar py-2">
+      <div className="flex overflow-x-auto gap-4 px-5 no-scrollbar py-2 md:grid md:grid-cols-3 md:overflow-visible md:px-6 md:gap-4">
         {/* Economia - teal highlight card */}
-        <div className="flex-shrink-0 w-44 bg-brand-primary p-5 rounded-2xl shadow-lg shadow-brand-primary/20 text-white">
+        <div className="flex-shrink-0 w-44 md:w-auto bg-brand-primary p-5 rounded-2xl shadow-lg shadow-brand-primary/20 text-white">
           <div className="flex items-center justify-between mb-3">
             <TrendingUp className="w-5 h-5 text-white/80" />
           </div>
@@ -29,7 +29,7 @@ function KpiCardsInner({ totalItems }: { totalItems: number }) {
         </div>
 
         {/* Pedidos Ativos */}
-        <div className="flex-shrink-0 w-40 bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-card border border-slate-100 dark:border-slate-800">
+        <div className="flex-shrink-0 w-40 md:w-auto bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-card border border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between mb-3">
             <Package className="w-5 h-5 text-slate-400" />
           </div>
@@ -45,7 +45,7 @@ function KpiCardsInner({ totalItems }: { totalItems: number }) {
         </div>
 
         {/* Carrinho */}
-        <div className="flex-shrink-0 w-40 bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-card border border-slate-100 dark:border-slate-800">
+        <div className="flex-shrink-0 w-40 md:w-auto bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-card border border-slate-100 dark:border-slate-800">
           <div className="flex items-center justify-between mb-3">
             <ShoppingCart className="w-5 h-5 text-slate-400" />
           </div>

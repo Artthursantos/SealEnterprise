@@ -20,22 +20,28 @@ export default function DashboardPage() {
 
     if (role === "fornecedor") {
         return (
-            <div className="pb-10">
+            <div className="pb-10 md:py-6">
                 <FornecedorWelcomeHeader />
                 <SalesKpiCards />
-                <MyProductsWidget />
-                <RecentSalesWidget />
+                <div className="md:grid md:grid-cols-2 md:gap-6 md:px-6 md:mt-4">
+                    <MyProductsWidget />
+                    <RecentSalesWidget />
+                </div>
             </div>
         );
     }
 
     return (
-        <div className="pb-10">
+        <div className="pb-10 md:py-6">
             <WelcomeHeader />
             <KpiCards />
-            <BestPricesWidget />
+            <div className="md:grid md:grid-cols-[1fr_360px] md:gap-6 md:px-6 md:mt-4">
+                <BestPricesWidget />
+                <div className="md:sticky md:top-6 md:self-start">
+                    <RecentOrdersList />
+                </div>
+            </div>
             <SuppliersRow />
-            <RecentOrdersList />
         </div>
     );
 }
