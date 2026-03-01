@@ -5,6 +5,7 @@ import SearchBar from "@/components/catalog/SearchBar";
 import CategoryPills from "@/components/catalog/CategoryPills";
 import ProductCard from "@/components/catalog/ProductCard";
 import FilterBottomSheet, {
+    FilterSidebar,
     type FilterState,
 } from "@/components/catalog/FilterBottomSheet";
 import ProductDetailSheet from "@/components/catalog/ProductDetailSheet";
@@ -65,32 +66,45 @@ export default function CatalogoPage() {
                 <CategoryPills active={category} onChange={setCategory} />
             </div>
 
-            {/* Product grid */}
-            <main className="px-4 pt-4 pb-6 space-y-4">
-                {filtered.length === 0 ? (
-                    <div className="text-center py-20">
-                        <p className="text-slate-400 text-sm font-medium">Nenhum produto encontrado.</p>
-                        <button
-                            onClick={() => {
-                                setSearch("");
-                                setCategory("all");
-                                setFilters(DEFAULT_FILTERS);
-                            }}
-                            className="mt-3 text-brand-primary text-sm font-semibold"
-                        >
-                            Limpar filtros
-                        </button>
-                    </div>
-                ) : (
-                    filtered.map((product) => (
-                        <ProductCard
-                            key={product.id}
-                            product={product}
-                            onClick={() => setSelected(product)}
-                        />
-                    ))
-                )}
-            </main>
+            {/* Desktop: filter sidebar + products | Mobile: products only */}
+            <div className="md:flex md:items-start">
+                {/* Desktop filter sidebar */}
+                <div className="hidden md:block w-72 flex-shrink-0 sticky top-28 h-[calc(100vh-7rem)] overflow-y-auto border-r border-slate-100 dark:border-slate-800">
+                    <FilterSidebar
+                        filters={filters}
+                        onApply={(f) => setFilters(f)}
+                    />
+                </div>
+
+                {/* Product grid */}
+                <main className="px-4 pt-4 pb-6 md:flex-1 md:px-6">
+                    {filtered.length === 0 ? (
+                        <div className="text-center py-20">
+                            <p className="text-slate-400 text-sm font-medium">Nenhum produto encontrado.</p>
+                            <button
+                                onClick={() => {
+                                    setSearch("");
+                                    setCategory("all");
+                                    setFilters(DEFAULT_FILTERS);
+                                }}
+                                className="mt-3 text-brand-primary text-sm font-semibold"
+                            >
+                                Limpar filtros
+                            </button>
+                        </div>
+                    ) : (
+                        <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
+                            {filtered.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    onClick={() => setSelected(product)}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </main>
+            </div>
 
             <FilterBottomSheet
                 open={filterOpen}

@@ -18,9 +18,9 @@ export default function MeusProdutosPage() {
     );
 
     return (
-        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28">
+        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28 md:max-w-5xl md:mx-auto">
             {/* Header */}
-            <div className="px-4 pt-4 pb-4 flex items-center justify-between">
+            <div className="px-4 pt-4 pb-4 flex items-center justify-between md:px-8 md:pt-6">
                 <div>
                     <h1 className="text-2xl font-black text-slate-900 dark:text-white">Meus Produtos</h1>
                     <p className="text-sm text-slate-500">{myProducts.length} produtos ativos</p>
@@ -35,7 +35,7 @@ export default function MeusProdutosPage() {
             </div>
 
             {/* Product list */}
-            <div className="px-4 space-y-3">
+            <div className="px-4 space-y-3 md:px-8 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
                 {myProducts.map((product) => {
                     const myEntry = product.suppliers.find((s) => s.supplierId === MY_SUPPLIER_ID)!;
                     const rivals = product.suppliers.filter((s) => s.supplierId !== MY_SUPPLIER_ID);

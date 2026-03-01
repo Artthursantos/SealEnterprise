@@ -117,9 +117,9 @@ export default function PerfilPage() {
     const RoleIcon = role.Icon;
 
     return (
-        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28">
+        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28 md:max-w-2xl md:mx-auto md:pb-12">
             {/* Hero do perfil */}
-            <div className="bg-white dark:bg-slate-900 px-5 pt-8 pb-6 flex flex-col items-center text-center gap-3 shadow-card">
+            <div className="bg-white dark:bg-slate-900 px-5 pt-8 pb-6 flex flex-col items-center text-center gap-3 shadow-card md:rounded-2xl md:mt-6 md:mx-4">
                 <Avatar name={user.name} />
                 <div>
                     <h1 className="text-xl font-black text-slate-900 dark:text-white leading-tight">

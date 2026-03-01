@@ -48,9 +48,9 @@ export default function RivaisPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28">
+        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28 md:max-w-5xl md:mx-auto">
             {/* Header */}
-            <div className="px-4 pt-4 pb-3">
+            <div className="px-4 pt-4 pb-3 md:px-8 md:pt-6">
                 <div className="flex items-center gap-2 mb-1">
                     <BarChart2 className="w-5 h-5 text-brand-primary" />
                     <h1 className="text-2xl font-black text-slate-900 dark:text-white">Análise de Rivais</h1>
@@ -59,7 +59,7 @@ export default function RivaisPage() {
             </div>
 
             {/* Search */}
-            <div className="px-4 pb-3">
+            <div className="px-4 pb-3 md:px-8">
                 <div className="relative">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
@@ -73,7 +73,7 @@ export default function RivaisPage() {
             </div>
 
             {/* Filter tabs */}
-            <div className="flex gap-2 px-4 pb-4 overflow-x-auto no-scrollbar">
+            <div className="flex gap-2 px-4 pb-4 overflow-x-auto no-scrollbar md:px-8">
                 {tabs.map((tab) => (
                     <button
                         key={tab.key}
@@ -91,7 +91,7 @@ export default function RivaisPage() {
             </div>
 
             {/* Cards */}
-            <div className="px-4 space-y-3">
+            <div className="px-4 space-y-3 md:px-8 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
                 {filtered.map((product) => {
                     const myEntry = product.suppliers.find((s) => s.supplierId === MY_SUPPLIER_ID)!;
                     const rivals = product.suppliers

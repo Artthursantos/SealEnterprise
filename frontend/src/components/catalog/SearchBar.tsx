@@ -29,7 +29,7 @@ export default function SearchBar({
       </label>
       <button
         onClick={onFilterClick}
-        className="relative w-11 h-11 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-400 active:scale-95 transition-transform"
+        className="relative w-11 h-11 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-400 active:scale-95 transition-transform md:hidden"
       >
         <SlidersHorizontal className="w-4 h-4" />
         {filterCount > 0 && (

@@ -42,9 +42,9 @@ export default function CarrinhoPage() {
     }
 
     return (
-        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-40">
+        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-40 md:pb-8 md:max-w-3xl md:mx-auto">
             {/* Header */}
-            <div className="px-4 pt-4 pb-2">
+            <div className="px-4 pt-4 pb-2 md:px-8 md:pt-6">
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-black text-slate-900 dark:text-white">Meu Carrinho</h1>
@@ -62,7 +62,7 @@ export default function CarrinhoPage() {
             </div>
 
             {/* Items */}
-            <div className="px-4 space-y-3 mt-2">
+            <div className="px-4 space-y-3 mt-2 md:px-8">
                 {items.map((item) => (
                     <div
                         key={`${item.productId}-${item.supplierId}`}
@@ -120,8 +120,8 @@ export default function CarrinhoPage() {
             </div>
 
             {/* Summary + CTA — fixed above bottom nav */}
-            <div className="fixed bottom-16 left-0 right-0 z-20 px-4 pb-2">
-                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-premium p-4 space-y-3 max-w-lg mx-auto">
+            <div className="fixed bottom-16 left-0 right-0 z-20 px-4 pb-2 md:static md:bottom-auto md:left-auto md:right-auto md:z-0 md:px-8 md:pb-4 md:pt-4">
+                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-premium p-4 space-y-3 max-w-lg mx-auto md:max-w-none md:mx-0">
                     <div className="flex items-center justify-between">
                         <span className="text-sm text-slate-500 font-medium">Total estimado</span>
                         <span className="text-xl font-black text-slate-900 dark:text-white">

@@ -161,15 +161,15 @@ export default function PedidosPage() {
             : mockOrders.filter((o) => o.status === activeTab);
 
     return (
-        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-24">
+        <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-24 md:max-w-4xl md:mx-auto">
             {/* Header */}
-            <div className="px-4 pt-4 pb-3">
+            <div className="px-4 pt-4 pb-3 md:px-8 md:pt-6">
                 <h1 className="text-2xl font-black text-slate-900 dark:text-white">Meus Pedidos</h1>
                 <p className="text-sm text-slate-500">{mockOrders.length} pedidos no total</p>
             </div>
 
             {/* Filter tabs */}
-            <div className="flex gap-2 px-4 pb-4 overflow-x-auto no-scrollbar">
+            <div className="flex gap-2 px-4 pb-4 overflow-x-auto no-scrollbar md:px-8">
                 {TABS.map((tab) => (
                     <button
                         key={tab.key}
@@ -187,7 +187,7 @@ export default function PedidosPage() {
             </div>
 
             {/* Orders */}
-            <div className="px-4 space-y-3">
+            <div className="px-4 space-y-3 md:px-8 md:space-y-0 md:grid md:grid-cols-2 md:gap-4 md:items-start">
                 {filtered.length === 0 ? (
                     <div className="text-center py-16">
                         <Package className="w-10 h-10 text-slate-300 mx-auto mb-3" />

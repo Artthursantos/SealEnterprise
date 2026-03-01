@@ -50,10 +50,10 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
   ].filter((s) => s.value);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end">
+    <div className="fixed inset-0 z-50 flex items-end md:items-stretch md:justify-end">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
-      <div className="relative w-full max-w-md mx-auto bg-white dark:bg-slate-900 rounded-t-3xl overflow-hidden flex flex-col max-h-[92dvh]">
+      <div className="relative w-full max-w-md mx-auto bg-white dark:bg-slate-900 rounded-t-3xl overflow-hidden flex flex-col max-h-[92dvh] md:w-[480px] md:max-w-none md:mx-0 md:h-screen md:max-h-none md:rounded-r-none md:rounded-t-none md:rounded-l-3xl">
         {/* Handle */}
         <div className="flex h-5 w-full items-center justify-center pt-3">
           <div className="h-1.5 w-12 rounded-full bg-slate-300 dark:bg-slate-700" />
