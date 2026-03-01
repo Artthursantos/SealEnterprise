@@ -64,7 +64,7 @@ export const mockProducts: Product[] = [
         color: "Black",
         condition: "novo",
         images: [
-            "https://images.unsplash.com/photo-1696446701796-da61c6af2b9d?w=400&q=80",
+            "https://images.unsplash.com/photo-1704380895316-caa2e4d68a7e?q=80",
         ],
         specs: {
             battery: "3877 mAh",

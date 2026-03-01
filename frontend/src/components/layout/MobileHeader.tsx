@@ -11,7 +11,7 @@ export default function MobileHeader({
   showSearch = false,
 }: MobileHeaderProps) {
   return (
-    <header className="sticky top-0 z-50 bg-[#F4F7FC]/90 backdrop-blur-xl px-5 pt-5 pb-3">
+    <header className="sticky top-0 z-50 bg-[#F4F7FC]/90 backdrop-blur-xl px-5 pt-5 pb-3 md:hidden">
       <div className="flex items-center justify-between">
         {/* Logo */}
         <SealEnterpriseLogo height={22} />

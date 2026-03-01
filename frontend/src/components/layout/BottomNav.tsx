@@ -36,7 +36,7 @@ export default function BottomNav() {
   const tabs = role === "fornecedor" ? fornecedorTabs : compradorTabs;
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/80 backdrop-blur-2xl border-t border-slate-100 px-6 pt-3 pb-8 flex justify-between items-center z-50">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/80 backdrop-blur-2xl border-t border-slate-100 px-6 pt-3 pb-8 flex justify-between items-center z-50 md:hidden">
       {tabs.map(({ href, label, Icon }) => {
         const isActive = pathname.startsWith(href);
         return (
