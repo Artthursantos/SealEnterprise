@@ -1,7 +1,21 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
-import { mockSuppliers } from "@/data/mock/suppliers";
+import { fetchSuppliers } from "@/services/products.service";
+import type { Supplier } from "@/types/supplier";
 
 export default function SuppliersRow() {
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+
+  useEffect(() => {
+    fetchSuppliers({ limit: 10 })
+      .then((res) => setSuppliers(res.suppliers))
+      .catch(() => {/* silently ignore on dashboard */ });
+  }, []);
+
+  if (suppliers.length === 0) return null;
+
   return (
     <section className="mt-10 mb-6 md:mt-6 md:px-6">
       <div className="px-5 md:px-0 flex items-center justify-between mb-5">
@@ -9,7 +23,7 @@ export default function SuppliersRow() {
       </div>
 
       <div className="flex overflow-x-auto gap-8 px-5 no-scrollbar pb-6">
-        {mockSuppliers.map((supplier) => {
+        {suppliers.map((supplier) => {
           const shortName = supplier.name.split(" ")[0];
 
           return (

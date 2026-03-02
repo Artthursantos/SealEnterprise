@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import SearchBar from "@/components/catalog/SearchBar";
 import CategoryPills from "@/components/catalog/CategoryPills";
 import ProductCard from "@/components/catalog/ProductCard";
@@ -9,7 +9,7 @@ import FilterBottomSheet, {
     type FilterState,
 } from "@/components/catalog/FilterBottomSheet";
 import ProductDetailSheet from "@/components/catalog/ProductDetailSheet";
-import { mockProducts } from "@/data/mock/products";
+import { fetchProducts } from "@/services/products.service";
 import type { Product, ProductCategory } from "@/types/product";
 
 const DEFAULT_FILTERS: FilterState = {
@@ -28,10 +28,37 @@ export default function CatalogoPage() {
     const [filterOpen, setFilterOpen] = useState(false);
     const [selected, setSelected] = useState<Product | null>(null);
 
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    const loadProducts = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            const res = await fetchProducts({
+                category: category !== "all" ? category : undefined,
+                search: search || undefined,
+                minPrice: filters.priceMin > 0 ? filters.priceMin : undefined,
+                maxPrice: filters.priceMax < 99999 ? filters.priceMax : undefined,
+                limit: 100,
+            });
+            setProducts(res.products);
+        } catch {
+            setError("Não foi possível carregar os produtos. Tente novamente.");
+        } finally {
+            setLoading(false);
+        }
+    }, [category, search, filters.priceMin, filters.priceMax]);
+
+    useEffect(() => {
+        const timer = setTimeout(loadProducts, search ? 400 : 0);
+        return () => clearTimeout(timer);
+    }, [loadProducts, search]);
+
+    // Apply multi-select filters client-side (brand / model / storage / supplier)
     const filtered = useMemo(() => {
-        return mockProducts.filter((p) => {
-            if (category !== "all" && p.category !== category) return false;
-            if (search && !p.name.toLowerCase().includes(search.toLowerCase())) return false;
+        return products.filter((p) => {
             if (filters.brands.length && !filters.brands.includes(p.brand)) return false;
             if (filters.models.length && !filters.models.includes(p.model)) return false;
             if (filters.storages.length && !filters.storages.includes(p.storage)) return false;
@@ -40,11 +67,9 @@ export default function CatalogoPage() {
                 !p.suppliers.some((s) => filters.supplierIds.includes(s.supplierId))
             )
                 return false;
-            const best = p.suppliers.find((s) => s.isBestPrice) ?? p.suppliers[0];
-            if (best && (best.price < filters.priceMin || best.price > filters.priceMax)) return false;
             return true;
         });
-    }, [search, category, filters]);
+    }, [products, filters.brands, filters.models, filters.storages, filters.supplierIds]);
 
     const activeFilterCount = [
         filters.brands.length,
@@ -78,7 +103,26 @@ export default function CatalogoPage() {
 
                 {/* Product grid */}
                 <main className="px-4 pt-4 pb-6 md:flex-1 md:px-6">
-                    {filtered.length === 0 ? (
+                    {loading ? (
+                        <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
+                            {Array.from({ length: 6 }).map((_, i) => (
+                                <div
+                                    key={i}
+                                    className="h-52 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse"
+                                />
+                            ))}
+                        </div>
+                    ) : error ? (
+                        <div className="text-center py-20">
+                            <p className="text-red-400 text-sm font-medium">{error}</p>
+                            <button
+                                onClick={loadProducts}
+                                className="mt-3 text-brand-primary text-sm font-semibold"
+                            >
+                                Tentar novamente
+                            </button>
+                        </div>
+                    ) : filtered.length === 0 ? (
                         <div className="text-center py-20">
                             <p className="text-slate-400 text-sm font-medium">Nenhum produto encontrado.</p>
                             <button

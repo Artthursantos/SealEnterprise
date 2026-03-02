@@ -6,7 +6,8 @@ import QuantityStepper from "@/components/shared/QuantityStepper";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import { useCartStore } from "@/store/cartStore";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { fetchProductById } from "@/services/products.service";
 
 interface ProductDetailSheetProps {
   product: Product | null;
@@ -21,32 +22,46 @@ function formatBRL(v: number) {
 export default function ProductDetailSheet({ product, open, onClose }: ProductDetailSheetProps) {
   const [qty, setQty] = useState(1);
   const addItem = useCartStore((s) => s.addItem);
+  const [detail, setDetail] = useState<Product | null>(null);
+
+  // Fetch enriched detail when the sheet opens
+  useEffect(() => {
+    if (!open || !product) {
+      setDetail(null);
+      return;
+    }
+    setDetail(product); // show immediately with list data
+    fetchProductById(product.id)
+      .then((full) => setDetail(full))
+      .catch(() => {/* keep list data on error */ });
+  }, [open, product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!open || !product) return null;
 
-  const bestSupplier = product.suppliers.find((s) => s.isBestPrice) ?? product.suppliers[0];
+  const p = detail ?? product;
+  const bestSupplier = p.suppliers.find((s) => s.isBestPrice) ?? p.suppliers[0];
   const totalEstimated = (bestSupplier?.price ?? 0) * qty;
 
   function handleAddToCart() {
     if (!bestSupplier) return;
     for (let i = 0; i < qty; i++) {
       addItem({
-        productId: product!.id,
-        productName: product!.name,
+        productId: p.id,
+        productName: p.name,
         supplierId: bestSupplier.supplierId,
         supplierName: bestSupplier.supplierName,
         unitPrice: bestSupplier.price,
         quantity: 1,
-        productImage: product!.images[0],
+        productImage: p.images[0],
       });
     }
     onClose();
   }
 
   const specs = [
-    { Icon: BatteryCharging, label: "Bateria", value: product.specs.battery },
-    { Icon: Monitor, label: "Tela", value: product.specs.screen },
-    { Icon: Camera, label: "Câmera", value: product.specs.camera },
+    { Icon: BatteryCharging, label: "Bateria", value: p.specs.battery },
+    { Icon: Monitor, label: "Tela", value: p.specs.screen },
+    { Icon: Camera, label: "Câmera", value: p.specs.camera },
   ].filter((s) => s.value);
 
   return (
@@ -66,9 +81,9 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
           </button>
           <div className="flex flex-col items-center">
             <h2 className="text-base font-bold text-slate-900 dark:text-white leading-tight">
-              {product.model}
+              {p.model}
             </h2>
-            <span className="text-xs text-slate-400">{product.sku}</span>
+            <span className="text-xs text-slate-400">{p.sku}</span>
           </div>
           <div className="w-7" />
         </div>
@@ -77,15 +92,19 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
         <div className="flex-1 overflow-y-auto pb-48 no-scrollbar">
           {/* Image gallery */}
           <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 px-4 py-4">
-            {product.images.map((img, i) => (
+            {p.images.length > 0 ? p.images.map((img, i) => (
               <div
                 key={i}
                 className="min-w-[85%] snap-center aspect-square rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center p-6"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img} alt={`${product.name} ${i + 1}`} className="w-full h-full object-contain" />
+                <img src={img} alt={`${p.name} ${i + 1}`} className="w-full h-full object-contain" />
               </div>
-            ))}
+            )) : (
+              <div className="min-w-[85%] snap-center aspect-square rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-sm">
+                Sem imagem
+              </div>
+            )}
           </div>
 
           {/* Specs grid */}
@@ -115,7 +134,7 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             </div>
 
             <div className="space-y-3">
-              {product.suppliers
+              {p.suppliers
                 .slice()
                 .sort((a, b) => a.price - b.price)
                 .map((sup, i) => (
@@ -184,7 +203,7 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
           <WhatsAppButton
             variant="full"
             size="md"
-            produto={product.model}
+            produto={p.model}
             preco={bestSupplier?.price ?? 0}
             fornecedor={bestSupplier?.supplierName ?? ""}
             quantidade={qty}
