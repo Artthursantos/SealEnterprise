@@ -1,6 +1,7 @@
 import { buildApp } from './app.js';
 import { env } from './config/env.js';
 import { prisma } from './config/prisma.js';
+import { authRoutes } from './modules/auth/auth.routes.js';
 
 async function start() {
     const app = await buildApp();
@@ -30,6 +31,9 @@ async function start() {
             version: '1.0.0',
         }),
     );
+
+    // Módulos
+    await app.register(authRoutes, { prefix: '/auth' });
 
     try {
         await app.listen({ port: env.PORT, host: '0.0.0.0' });

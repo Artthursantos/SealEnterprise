@@ -14,6 +14,7 @@ model Profile {
   name         String
   company      String?
   phone        String?
+  role         String        @default("comprador")
   planId       String?       @db.Uuid
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)

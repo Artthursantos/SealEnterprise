@@ -2,10 +2,13 @@
 
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
+import { api, registerTokenGetter, type AuthData } from "@/lib/api";
 import { User } from "@/types/user";
+import axios from "axios";
 
 interface AuthState {
     user: User | null;
+    accessToken: string | null;
     loading: boolean;
     setUser: (user: User | null) => void;
     signIn: (email: string, password: string) => Promise<{ error: string | null }>;
@@ -20,102 +23,153 @@ interface AuthState {
     loadSession: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>()((set) => ({
+// Registra o getter de token para o interceptor do Axios
+// Executado uma única vez quando o módulo é carregado
+registerTokenGetter(() => useAuthStore.getState().accessToken);
+
+function buildUserFromData(data: AuthData): User {
+    return {
+        id: data.user.id,
+        name: data.user.name,
+        email: data.user.email,
+        company: data.user.company,
+        role: data.user.role as "comprador" | "fornecedor",
+        planId: data.user.planId ?? "",
+        planName: data.user.planName,
+        memberSince: data.user.memberSince,
+    };
+}
+
+export const useAuthStore = create<AuthState>()((set, get) => ({
     user: null,
+    accessToken: null,
     loading: true,
 
     setUser: (user) => set({ user }),
 
+    /** Verifica sessão ao carregar a página (usa Supabase para renovar token) */
     loadSession: async () => {
         const supabase = createClient();
-        const { data: { user: sbUser } } = await supabase.auth.getUser();
+        const { data: { session } } = await supabase.auth.getSession();
 
-        if (!sbUser) {
-            set({ user: null, loading: false });
+        if (!session) {
+            set({ user: null, accessToken: null, loading: false });
             return;
         }
 
-        const { data: profile } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", sbUser.id)
-            .single();
+        // Armazena token válido (já renovado pelo Supabase client automaticamente)
+        const token = session.access_token;
 
-        set({
-            loading: false,
-            user: profile
-                ? {
-                    id: sbUser.id,
+        // Busca perfil completo via backend
+        try {
+            const { data } = await api.get("/auth/me", {
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            const profile = data.data as AuthData["profile"];
+            set({
+                loading: false,
+                accessToken: token,
+                user: {
+                    id: session.user.id,
+                    email: session.user.email ?? "",
                     name: profile.name,
-                    email: sbUser.email ?? "",
                     company: profile.company ?? undefined,
-                    role: profile.role,
-                    planId: profile.plan_id,
-                    planName: profile.plan_name,
-                    memberSince: new Date(profile.created_at).toLocaleDateString("pt-BR", {
+                    role: (profile.role as "comprador" | "fornecedor"),
+                    planId: profile.planId ?? "",
+                    planName: profile.plan?.name ?? "Básico",
+                    memberSince: new Date(profile.createdAt).toLocaleDateString("pt-BR", {
                         month: "short",
                         year: "numeric",
                     }),
-                }
-                : null,
-        });
+                },
+            });
+        } catch {
+            // Sessão válida mas perfil não carregado — mantém sessão básica
+            set({ accessToken: token, loading: false });
+        }
     },
 
+    /** Login via backend API → retorna token + perfil */
     signIn: async (email, password) => {
-        const supabase = createClient();
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) {
-            if (error.message.toLowerCase().includes("email not confirmed")) {
-                return { error: "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada." };
+        try {
+            const { data } = await api.post<{ success: boolean; data: AuthData }>("/auth/login", {
+                email,
+                password,
+            });
+
+            if (!data.success || !data.data.session) {
+                return { error: "Credenciais inválidas." };
             }
-            return { error: "E-mail ou senha inválidos." };
+
+            const { user: backendUser, session, profile } = data.data;
+
+            // Sincroniza sessão com o cliente Supabase (garante refresh automático)
+            const supabase = createClient();
+            await supabase.auth.setSession({
+                access_token: session.accessToken,
+                refresh_token: session.refreshToken,
+            });
+
+            set({
+                accessToken: session.accessToken,
+                user: buildUserFromData({ user: backendUser, session, profile }),
+            });
+
+            return { error: null };
+        } catch (err) {
+            if (axios.isAxiosError(err) && err.response?.status === 401) {
+                return { error: "E-mail ou senha inválidos." };
+            }
+            return { error: "Falha ao conectar com o servidor." };
         }
+    },
 
-        const { data: { user: sbUser } } = await supabase.auth.getUser();
-        if (sbUser) {
-            const { data: profile } = await supabase
-                .from("profiles")
-                .select("*")
-                .eq("id", sbUser.id)
-                .single();
+    /** Registro via backend API */
+    signUp: async ({ email, password, name, role, company }) => {
+        try {
+            const { data } = await api.post<{ success: boolean; data: AuthData }>("/auth/register", {
+                name,
+                email,
+                password,
+                role,
+                company,
+            });
 
-            if (profile) {
+            if (!data.success) return { error: "Erro ao criar conta." };
+
+            // Se já retornou sessão, salva direto (sem precisar confirmar e-mail)
+            if (data.data.session) {
+                const { user: backendUser, session, profile } = data.data;
+                const supabase = createClient();
+                await supabase.auth.setSession({
+                    access_token: session.accessToken,
+                    refresh_token: session.refreshToken,
+                });
                 set({
-                    user: {
-                        id: sbUser.id,
-                        name: profile.name,
-                        email: sbUser.email ?? "",
-                        company: profile.company ?? undefined,
-                        role: profile.role,
-                        planId: profile.plan_id,
-                        planName: profile.plan_name,
-                        memberSince: new Date(profile.created_at).toLocaleDateString("pt-BR", {
-                            month: "short",
-                            year: "numeric",
-                        }),
-                    },
+                    accessToken: session.accessToken,
+                    user: buildUserFromData({ user: backendUser, session, profile }),
                 });
             }
+
+            return { error: null };
+        } catch (err) {
+            if (axios.isAxiosError(err)) {
+                const msg = err.response?.data?.error?.message;
+                if (err.response?.status === 409) return { error: "E-mail já cadastrado." };
+                if (msg) return { error: msg };
+            }
+            return { error: "Falha ao criar conta." };
         }
-        return { error: null };
     },
 
-    signUp: async ({ email, password, name, role, company }) => {
-        const supabase = createClient();
-        const { error } = await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-                data: { name, role, company },
-            },
-        });
-        if (error) return { error: error.message };
-        return { error: null };
-    },
-
+    /** Logout — encerra sessão no backend e no Supabase client */
     signOut: async () => {
+        const { accessToken } = get();
+        try {
+            if (accessToken) await api.post("/auth/logout");
+        } catch { /* ignora erro de rede no logout */ }
         const supabase = createClient();
         await supabase.auth.signOut();
-        set({ user: null });
+        set({ user: null, accessToken: null });
     },
 }));

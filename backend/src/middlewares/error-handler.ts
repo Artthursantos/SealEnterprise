@@ -7,8 +7,27 @@ interface ApiError {
     fields?: Record<string, string>;
 }
 
+// Erros de domínio lançados pelos services com statusCode + code custom
+interface DomainError extends Error {
+    statusCode?: number;
+    code?: string;
+}
+
+function codeFromStatus(status: number): string {
+    const map: Record<number, string> = {
+        400: 'BAD_REQUEST',
+        401: 'UNAUTHORIZED',
+        403: 'FORBIDDEN',
+        404: 'NOT_FOUND',
+        409: 'CONFLICT',
+        422: 'UNPROCESSABLE',
+        429: 'TOO_MANY_REQUESTS',
+    };
+    return map[status] ?? 'ERROR';
+}
+
 export function errorHandler(
-    error: FastifyError | ZodError | Error,
+    error: FastifyError | ZodError | DomainError,
     _request: FastifyRequest,
     reply: FastifyReply,
 ): void {
@@ -27,42 +46,15 @@ export function errorHandler(
         return;
     }
 
-    // Erros do Fastify com statusCode
-    if ('statusCode' in error && typeof (error as FastifyError).statusCode === 'number') {
-        const fastifyError = error as FastifyError;
-        const statusCode = fastifyError.statusCode ?? 500;
-
-        if (statusCode === 400) {
-            reply.status(400).send({
-                success: false,
-                error: { code: 'BAD_REQUEST', message: fastifyError.message },
-            });
-            return;
-        }
-
-        if (statusCode === 401) {
-            reply.status(401).send({
-                success: false,
-                error: { code: 'UNAUTHORIZED', message: fastifyError.message || 'Não autenticado' },
-            });
-            return;
-        }
-
-        if (statusCode === 403) {
-            reply.status(403).send({
-                success: false,
-                error: { code: 'FORBIDDEN', message: fastifyError.message || 'Acesso negado' },
-            });
-            return;
-        }
-
-        if (statusCode === 404) {
-            reply.status(404).send({
-                success: false,
-                error: { code: 'NOT_FOUND', message: fastifyError.message || 'Recurso não encontrado' },
-            });
-            return;
-        }
+    // Qualquer erro com statusCode (FastifyError ou DomainError do service)
+    const status = (error as DomainError).statusCode;
+    if (typeof status === 'number') {
+        const code = (error as DomainError).code ?? codeFromStatus(status);
+        reply.status(status).send({
+            success: false,
+            error: { code, message: error.message },
+        });
+        return;
     }
 
     // Erros inesperados — não expor stack em produção
