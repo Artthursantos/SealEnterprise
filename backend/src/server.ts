@@ -1,23 +1,56 @@
 import { buildApp } from './app.js';
+import { env } from './config/env.js';
+import { prisma } from './config/prisma.js';
 
-const app = buildApp();
+async function start() {
+    const app = await buildApp();
 
-app.get('/health', async () => {
-    return {
-        status: 'ok',
-        timestamp: new Date().toISOString(),
-        version: '0.1.0',
-    };
+    // Health check
+    app.get(
+        '/health',
+        {
+            schema: {
+                description: 'Verifica status da API',
+                tags: ['Sistema'],
+                response: {
+                    200: {
+                        type: 'object',
+                        properties: {
+                            status: { type: 'string' },
+                            timestamp: { type: 'string' },
+                            version: { type: 'string' },
+                        },
+                    },
+                },
+            },
+        },
+        async () => ({
+            status: 'ok',
+            timestamp: new Date().toISOString(),
+            version: '1.0.0',
+        }),
+    );
+
+    try {
+        await app.listen({ port: env.PORT, host: '0.0.0.0' });
+        app.log.info(`🚀 Backend rodando em http://localhost:${env.PORT}`);
+        app.log.info(`📚 Documentação em http://localhost:${env.PORT}/docs`);
+    } catch (err) {
+        app.log.error(err);
+        await prisma.$disconnect();
+        process.exit(1);
+    }
+}
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+    await prisma.$disconnect();
+    process.exit(0);
 });
 
-const port = Number(process.env.PORT ?? 3333);
+process.on('SIGINT', async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+});
 
-app
-    .listen({ port, host: '0.0.0.0' })
-    .then(() => {
-        app.log.info(`Backend rodando na porta ${port}`);
-    })
-    .catch((error) => {
-        app.log.error(error);
-        process.exit(1);
-    });
+start();
