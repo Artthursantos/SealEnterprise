@@ -51,18 +51,8 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
   const totalEstimated = (bestSupplier?.price ?? 0) * qty;
 
   function handleAddToCart() {
-    if (!bestSupplier) return;
-    for (let i = 0; i < qty; i++) {
-      addItem({
-        productId: p.id,
-        productName: p.name,
-        supplierId: bestSupplier.supplierId,
-        supplierName: bestSupplier.supplierName,
-        unitPrice: bestSupplier.price,
-        quantity: 1,
-        productImage: p.images[0],
-      });
-    }
+    if (!bestSupplier?.supplierProductId) return;
+    addItem(bestSupplier.supplierProductId, qty);
     onClose();
   }
 

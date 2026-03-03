@@ -59,6 +59,7 @@ function mapToApiProduct(p: DbProduct) {
     const specs = (p.specs as DbSpecs) ?? {};
 
     const suppliers = sorted.map((sp, idx) => ({
+        supplierProductId: sp.id,
         supplierId: sp.supplierId,
         supplierName: sp.supplier.name,
         supplierLogo: sp.supplier.logoUrl ?? undefined,

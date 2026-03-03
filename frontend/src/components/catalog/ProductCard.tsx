@@ -22,16 +22,8 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
 
   function handleAddToCart(e: React.MouseEvent) {
     e.stopPropagation();
-    if (!bestSupplier) return;
-    addItem({
-      productId: product.id,
-      productName: product.name,
-      supplierId: bestSupplier.supplierId,
-      supplierName: bestSupplier.supplierName,
-      unitPrice: bestSupplier.price,
-      quantity: 1,
-      productImage: product.images[0],
-    });
+    if (!bestSupplier?.supplierProductId) return;
+    addItem(bestSupplier.supplierProductId, 1);
   }
 
   return (

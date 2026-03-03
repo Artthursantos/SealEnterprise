@@ -5,6 +5,7 @@ import { authRoutes } from './modules/auth/auth.routes.js';
 import { productsRoutes } from './modules/products/products.routes.js';
 import { suppliersRoutes } from './modules/suppliers/suppliers.routes.js';
 import { pricingRoutes } from './modules/pricing/pricing.routes.js';
+import { cartRoutes } from './modules/cart/cart.routes.js';
 import { startPriceSyncWorker, stopPriceSyncWorker } from './jobs/workers/price-sync.worker.js';
 
 async function start() {
@@ -41,6 +42,7 @@ async function start() {
     await app.register(productsRoutes, { prefix: '/products' });
     await app.register(suppliersRoutes, { prefix: '/suppliers' });
     await app.register(pricingRoutes, { prefix: '/pricing' });
+    await app.register(cartRoutes, { prefix: '/cart' });
 
     try {
         await app.listen({ port: env.PORT, host: '0.0.0.0' });

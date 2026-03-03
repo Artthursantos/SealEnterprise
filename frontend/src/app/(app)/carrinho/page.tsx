@@ -1,17 +1,52 @@
 "use client";
 
+import { useEffect } from "react";
 import { useCartStore } from "@/store/cartStore";
 import QuantityStepper from "@/components/shared/QuantityStepper";
 import Image from "next/image";
 import Link from "next/link";
-import { ShoppingCart, Trash2, Package } from "lucide-react";
+import { ShoppingCart, Trash2, Package, AlertTriangle, TrendingUp } from "lucide-react";
 
 function formatBRL(v: number) {
     return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+function CartSkeleton() {
+    return (
+        <div className="px-4 space-y-3 mt-2 md:px-8 animate-pulse">
+            {[1, 2, 3].map((n) => (
+                <div key={n} className="bg-white dark:bg-slate-900 rounded-2xl p-4 h-28">
+                    <div className="flex gap-3">
+                        <div className="w-14 h-14 rounded-xl bg-slate-200 dark:bg-slate-700 flex-shrink-0" />
+                        <div className="flex-1 space-y-2 py-1">
+                            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-3/4" />
+                            <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-1/2" />
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export default function CarrinhoPage() {
-    const { items, totalAmount, updateQty, removeItem, clearCart } = useCartStore();
+    const { items, totalAmount, totalItems, loading, synced, loadCart, updateQty, removeItem, clearCart } =
+        useCartStore();
+
+    useEffect(() => {
+        if (!synced) loadCart();
+    }, [synced, loadCart]);
+
+    if (!synced || loading) {
+        return (
+            <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-40 md:pb-8 md:max-w-3xl md:mx-auto">
+                <div className="px-4 pt-4 pb-2 md:px-8 md:pt-6">
+                    <h1 className="text-2xl font-black text-slate-900 dark:text-white">Meu Carrinho</h1>
+                </div>
+                <CartSkeleton />
+            </div>
+        );
+    }
 
     if (items.length === 0) {
         return (
@@ -35,7 +70,7 @@ export default function CarrinhoPage() {
 
     function handleWhatsApp() {
         const lines = items
-            .map((i) => `• ${i.productName} (${i.quantity}x) — ${formatBRL(i.unitPrice * i.quantity)} via ${i.supplierName}`)
+            .map((i) => `• ${i.productName} (${i.quantity}x) — ${formatBRL(i.subtotal)} via ${i.supplierName}`)
             .join("\n");
         const msg = `Olá! Gostaria de fechar os seguintes pedidos:\n\n${lines}\n\n*Total: ${formatBRL(totalAmount)}*\n\nPodemos fechar negócio?`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
@@ -43,17 +78,16 @@ export default function CarrinhoPage() {
 
     return (
         <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-40 md:pb-8 md:max-w-3xl md:mx-auto">
-            {/* Header */}
             <div className="px-4 pt-4 pb-2 md:px-8 md:pt-6">
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-black text-slate-900 dark:text-white">Meu Carrinho</h1>
                         <p className="text-sm text-slate-500">
-                            {items.length} {items.length === 1 ? "produto" : "produtos"}
+                            {totalItems} {totalItems === 1 ? "produto" : "produtos"}
                         </p>
                     </div>
                     <button
-                        onClick={clearCart}
+                        onClick={() => clearCart()}
                         className="text-xs text-slate-400 hover:text-red-500 transition-colors font-medium"
                     >
                         Limpar tudo
@@ -61,19 +95,14 @@ export default function CarrinhoPage() {
                 </div>
             </div>
 
-            {/* Items */}
             <div className="px-4 space-y-3 mt-2 md:px-8">
                 {items.map((item) => (
-                    <div
-                        key={`${item.productId}-${item.supplierId}`}
-                        className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-card"
-                    >
+                    <div key={item.id} className="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-card">
                         <div className="flex gap-3">
-                            {/* Thumbnail */}
                             <div className="w-14 h-14 rounded-xl bg-slate-100 dark:bg-slate-800 flex-shrink-0 overflow-hidden flex items-center justify-center">
-                                {item.productImage ? (
+                                {item.productImages[0] ? (
                                     <Image
-                                        src={item.productImage}
+                                        src={item.productImages[0]}
                                         alt={item.productName}
                                         width={56}
                                         height={56}
@@ -83,43 +112,51 @@ export default function CarrinhoPage() {
                                     <Package className="w-6 h-6 text-slate-400" />
                                 )}
                             </div>
-
-                            {/* Info */}
                             <div className="flex-1 min-w-0">
                                 <p className="text-sm font-semibold text-slate-900 dark:text-white leading-tight line-clamp-2">
                                     {item.productName}
                                 </p>
                                 <p className="text-xs text-slate-500 mt-0.5">{item.supplierName}</p>
                                 <p className="text-xs text-slate-400 mt-0.5">{formatBRL(item.unitPrice)} / un.</p>
+                                <div className="flex flex-wrap gap-1 mt-1.5">
+                                    {item.priceChanged && (
+                                        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400 px-1.5 py-0.5 rounded-full">
+                                            <TrendingUp className="w-3 h-3" />
+                                            Preço atualizado
+                                        </span>
+                                    )}
+                                    {item.unavailable && (
+                                        <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-red-600 bg-red-50 dark:bg-red-900/30 dark:text-red-400 px-1.5 py-0.5 rounded-full">
+                                            <AlertTriangle className="w-3 h-3" />
+                                            Indisponível
+                                        </span>
+                                    )}
+                                </div>
                             </div>
-
-                            {/* Remove */}
                             <button
-                                onClick={() => removeItem(item.productId, item.supplierId)}
+                                onClick={() => removeItem(item.id)}
                                 className="text-slate-300 hover:text-red-400 transition-colors flex-shrink-0 mt-0.5"
                                 aria-label="Remover item"
                             >
                                 <Trash2 className="w-4 h-4" />
                             </button>
                         </div>
-
-                        {/* Qty + Subtotal */}
                         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                             <QuantityStepper
                                 value={item.quantity}
-                                onChange={(qty) => updateQty(item.productId, item.supplierId, qty)}
+                                onChange={(qty) => updateQty(item.id, qty)}
                                 min={1}
-                                max={99}
+                                max={item.stock > 0 ? item.stock : 1}
+                                disabled={item.unavailable}
                             />
                             <span className="text-base font-black text-slate-900 dark:text-white">
-                                {formatBRL(item.unitPrice * item.quantity)}
+                                {formatBRL(item.subtotal)}
                             </span>
                         </div>
                     </div>
                 ))}
             </div>
 
-            {/* Summary + CTA — fixed above bottom nav */}
             <div className="fixed bottom-16 left-0 right-0 z-20 px-4 pb-2 md:static md:bottom-auto md:left-auto md:right-auto md:z-0 md:px-8 md:pb-4 md:pt-4">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-premium p-4 space-y-3 max-w-lg mx-auto md:max-w-none md:mx-0">
                     <div className="flex items-center justify-between">

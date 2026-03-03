@@ -10,6 +10,7 @@ declare module 'fastify' {
             name: string;
             company: string | null;
             phone: string | null;
+            role: string;
             planId: string | null;
             createdAt: Date;
             updatedAt: Date;

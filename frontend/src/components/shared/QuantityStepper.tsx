@@ -12,6 +12,7 @@ interface QuantityStepperProps {
   showTotal?: boolean;
   className?: string;
   label?: string;
+  disabled?: boolean;
 }
 
 function formatBRL(value: number) {
@@ -31,6 +32,7 @@ export default function QuantityStepper({
   showTotal = false,
   className,
   label = "Unidades",
+  disabled = false,
 }: QuantityStepperProps) {
   function decrement() {
     if (value > min) onChange(value - 1);
@@ -50,7 +52,7 @@ export default function QuantityStepper({
   const total = unitPrice ? unitPrice * value : undefined;
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("flex flex-col gap-3", disabled && "opacity-50 pointer-events-none", className)}>
       <div className="flex items-center justify-between bg-white rounded-xl border border-slate-200 p-3">
         {/* Decrement */}
         <button

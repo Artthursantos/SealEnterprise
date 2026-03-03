@@ -16,6 +16,7 @@ export interface ProductSpec {
 }
 
 export interface SupplierPrice {
+    supplierProductId?: string;
     supplierId: string;
     supplierName: string;
     supplierLogo?: string;
