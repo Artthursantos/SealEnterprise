@@ -1,16 +1,42 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Star, ShoppingCart, Zap } from "lucide-react";
-import { mockProducts } from "@/data/mock/products";
-
-const bestProducts = mockProducts
-  .filter((p) => p.bestPrice)
-  .slice(0, 3);
+import { fetchBestPrices, type BestPriceItem } from "@/services/products.service";
 
 function formatBRL(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0 });
 }
 
 export default function BestPricesWidget() {
+  const [items, setItems] = useState<BestPriceItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchBestPrices(3)
+      .then(setItems)
+      .catch(() => {/* silently ignore on dashboard */ })
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <section className="mt-10 px-5 md:mt-0 md:px-0">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-xl font-bold tracking-tight">Melhores Preços Agora</h2>
+        </div>
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-32 rounded-3xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (items.length === 0) return null;
+
   return (
     <section className="mt-10 px-5 md:mt-0 md:px-0">
       <div className="flex items-center justify-between mb-5">
@@ -25,27 +51,26 @@ export default function BestPricesWidget() {
       </div>
 
       <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-1 md:gap-4">
-        {bestProducts.map((product, idx) => {
-          const best = product.suppliers.find((s) => s.isBestPrice) ?? product.suppliers[0];
+        {items.map((item, idx) => {
           const isFirst = idx === 0;
 
           return (
             <div
-              key={product.id}
+              key={item.productId}
               className="group relative bg-white dark:bg-slate-900 p-4 rounded-3xl shadow-card border border-slate-50 dark:border-slate-800"
             >
               <div className="flex gap-4 mb-4">
                 {/* Thumbnail */}
                 <div className="size-20 bg-slate-50 dark:bg-slate-800 rounded-2xl flex items-center justify-center p-2 overflow-hidden flex-shrink-0">
-                  {product.images[0] ? (
+                  {item.images[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={product.images[0]}
-                      alt={product.name}
+                      src={item.images[0]}
+                      alt={item.name}
                       className="h-full object-contain group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="w-full h-full bg-slate-200 rounded-xl" />
+                    <div className="w-full h-full bg-slate-200 dark:bg-slate-700 rounded-xl" />
                   )}
                 </div>
 
@@ -59,18 +84,18 @@ export default function BestPricesWidget() {
                     </div>
                   )}
                   <h3 className="text-base font-bold text-slate-800 dark:text-white truncate">
-                    {product.model}
+                    {item.model}
                   </h3>
                   <p className="text-xs text-slate-400 font-medium">
-                    {best.supplierName} • {product.storage}
+                    {item.supplierName} • {item.storage}
                   </p>
                   <div className="flex items-baseline gap-2 mt-1">
                     <p className="text-brand-primary text-lg font-bold leading-none">
-                      {formatBRL(best.price)}
+                      {formatBRL(item.bestPrice)}
                     </p>
-                    {product.discountPercent && (
+                    {item.percentBelowAverage > 0 && (
                       <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 dark:bg-emerald-900/20 px-1.5 rounded">
-                        ↓ {product.discountPercent}%
+                        ↓ {item.percentBelowAverage.toFixed(1)}% abaixo
                       </span>
                     )}
                   </div>
@@ -94,3 +119,4 @@ export default function BestPricesWidget() {
     </section>
   );
 }
+

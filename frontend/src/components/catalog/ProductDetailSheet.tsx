@@ -7,7 +7,7 @@ import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import { useCartStore } from "@/store/cartStore";
 import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
-import { fetchProductById } from "@/services/products.service";
+import { fetchProductById, fetchProductRanking, type ProductRanking } from "@/services/products.service";
 
 interface ProductDetailSheetProps {
   product: Product | null;
@@ -23,16 +23,24 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
   const [qty, setQty] = useState(1);
   const addItem = useCartStore((s) => s.addItem);
   const [detail, setDetail] = useState<Product | null>(null);
+  const [ranking, setRanking] = useState<ProductRanking | null>(null);
 
-  // Fetch enriched detail when the sheet opens
+  // Fetch enriched detail + ranking when the sheet opens
   useEffect(() => {
     if (!open || !product) {
       setDetail(null);
+      setRanking(null);
       return;
     }
     setDetail(product); // show immediately with list data
-    fetchProductById(product.id)
-      .then((full) => setDetail(full))
+    Promise.all([
+      fetchProductById(product.id),
+      fetchProductRanking(product.id),
+    ])
+      .then(([full, rank]) => {
+        setDetail(full);
+        setRanking(rank);
+      })
       .catch(() => {/* keep list data on error */ });
   }, [open, product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -134,9 +142,18 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             </div>
 
             <div className="space-y-3">
-              {p.suppliers
-                .slice()
-                .sort((a, b) => a.price - b.price)
+              {(ranking?.ranking ?? p.suppliers.map((s, i) => ({
+                rank: i + 1,
+                supplierProductId: s.supplierId,
+                supplierId: s.supplierId,
+                supplierName: s.supplierName,
+                price: s.price,
+                stock: s.stock,
+                paymentConditions: s.paymentConditions,
+                isBestPrice: s.isBestPrice ?? i === 0,
+                diffFromAvg: 0,
+                percentBelowAverage: 0,
+              })))
                 .map((sup, i) => (
                   <div
                     key={sup.supplierId}
@@ -169,6 +186,11 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
                             <span className="font-bold text-slate-700 dark:text-slate-300">{sup.stock} un</span>
                           </p>
                         </div>
+                        {sup.percentBelowAverage > 0 && (
+                          <p className="text-emerald-600 text-[10px] font-bold mt-1">
+                            ↓ {sup.percentBelowAverage.toFixed(1)}% abaixo da média
+                          </p>
+                        )}
                       </div>
                       <div className="text-right">
                         <p
@@ -221,3 +243,4 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
     </div>
   );
 }
+

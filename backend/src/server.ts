@@ -4,6 +4,8 @@ import { prisma } from './config/prisma.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { productsRoutes } from './modules/products/products.routes.js';
 import { suppliersRoutes } from './modules/suppliers/suppliers.routes.js';
+import { pricingRoutes } from './modules/pricing/pricing.routes.js';
+import { startPriceSyncWorker, stopPriceSyncWorker } from './jobs/workers/price-sync.worker.js';
 
 async function start() {
     const app = await buildApp();
@@ -38,11 +40,15 @@ async function start() {
     await app.register(authRoutes, { prefix: '/auth' });
     await app.register(productsRoutes, { prefix: '/products' });
     await app.register(suppliersRoutes, { prefix: '/suppliers' });
+    await app.register(pricingRoutes, { prefix: '/pricing' });
 
     try {
         await app.listen({ port: env.PORT, host: '0.0.0.0' });
         app.log.info(`🚀 Backend rodando em http://localhost:${env.PORT}`);
         app.log.info(`📚 Documentação em http://localhost:${env.PORT}/docs`);
+
+        // Start background jobs
+        await startPriceSyncWorker();
     } catch (err) {
         app.log.error(err);
         await prisma.$disconnect();
@@ -52,11 +58,13 @@ async function start() {
 
 // Graceful shutdown
 process.on('SIGTERM', async () => {
+    await stopPriceSyncWorker();
     await prisma.$disconnect();
     process.exit(0);
 });
 
 process.on('SIGINT', async () => {
+    await stopPriceSyncWorker();
     await prisma.$disconnect();
     process.exit(0);
 });

@@ -112,3 +112,72 @@ export async function fetchSupplierProducts(supplierId: string): Promise<Product
     );
     return res.data.data;
 }
+
+// ── Pricing ──────────────────────────────────────────────────────────────────
+
+export interface BestPriceItem {
+    productId: string;
+    name: string;
+    model: string;
+    brand: string;
+    storage: string;
+    category: string;
+    images: string[];
+    bestPrice: number;
+    avgPrice: number;
+    discountPercent: number;
+    supplierName: string;
+    supplierId: string;
+    supplierProductId: string;
+    stock: number;
+    paymentConditions: string;
+    percentBelowAverage: number;
+}
+
+export interface SupplierRankEntry {
+    rank: number;
+    supplierProductId: string;
+    supplierId: string;
+    supplierName: string;
+    price: number;
+    stock: number;
+    paymentConditions: string;
+    isBestPrice: boolean;
+    diffFromAvg: number;
+    percentBelowAverage: number;
+}
+
+export interface ProductRanking {
+    productId: string;
+    productName: string;
+    avgPrice: number;
+    bestPrice: number;
+    ranking: SupplierRankEntry[];
+}
+
+export async function fetchBestPrices(limit = 5, category?: string): Promise<BestPriceItem[]> {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (category) params.set("category", category);
+    const res = await api.get<{ success: true; data: BestPriceItem[] }>(
+        `/pricing/best-prices?${params.toString()}`
+    );
+    return res.data.data;
+}
+
+export async function fetchProductRanking(productId: string): Promise<ProductRanking> {
+    const res = await api.get<{ success: true; data: ProductRanking }>(
+        `/pricing/ranking/${productId}`
+    );
+    return res.data.data;
+}
+
+export async function fetchPriceHistory(
+    supplierProductId: string,
+    days = 30
+): Promise<{ price: number; recordedAt: string }[]> {
+    const res = await api.get<{
+        success: true;
+        data: { price: number; recordedAt: string }[];
+    }>(`/pricing/history/${supplierProductId}?days=${days}`);
+    return res.data.data;
+}
