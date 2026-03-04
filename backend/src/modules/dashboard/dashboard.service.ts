@@ -204,3 +204,155 @@ export async function getDashboardFeaturedSuppliers(limit = 8) {
     const result = await suppliersService.list({ page: 1, limit });
     return result.suppliers;
 }
+
+// ─── Supplier Dashboard Summary ───────────────────────────────────────────────
+
+export interface SupplierDashboardSummary {
+    totalRevenue: number;
+    totalRevenueLastMonth: number;
+    revenuePercentChange: number;
+    ordersReceived: number;
+    ordersReceivedLastMonth: number;
+    ordersPercentChange: number;
+    activeProducts: number;
+    totalProducts: number;
+    avgRating: number | null;
+}
+
+export async function getSupplierDashboardSummary(
+    supplierId: string,
+): Promise<SupplierDashboardSummary> {
+    const now = new Date();
+    const startOfThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+
+    const [
+        thisMonthRevenue,
+        lastMonthRevenue,
+        ordersThisMonth,
+        ordersLastMonth,
+        productCounts,
+        supplier,
+    ] = await Promise.all([
+        prisma.order.aggregate({
+            where: {
+                supplierId,
+                createdAt: { gte: startOfThisMonth },
+                status: { notIn: ['cancelled'] },
+            },
+            _sum: { totalPrice: true },
+        }),
+        prisma.order.aggregate({
+            where: {
+                supplierId,
+                createdAt: { gte: startOfLastMonth, lte: endOfLastMonth },
+                status: { notIn: ['cancelled'] },
+            },
+            _sum: { totalPrice: true },
+        }),
+        prisma.order.count({
+            where: {
+                supplierId,
+                createdAt: { gte: startOfThisMonth },
+                status: { notIn: ['cancelled'] },
+            },
+        }),
+        prisma.order.count({
+            where: {
+                supplierId,
+                createdAt: { gte: startOfLastMonth, lte: endOfLastMonth },
+                status: { notIn: ['cancelled'] },
+            },
+        }),
+        prisma.supplierProduct.groupBy({
+            by: ['isActive'],
+            where: { supplierId },
+            _count: { id: true },
+        }),
+        prisma.supplier.findUnique({
+            where: { id: supplierId },
+            select: { rating: true },
+        }),
+    ]);
+
+    const totalRevenue = toNum(thisMonthRevenue._sum.totalPrice);
+    const totalRevenueLastMonth = toNum(lastMonthRevenue._sum.totalPrice);
+    const revenuePercentChange =
+        totalRevenueLastMonth > 0
+            ? Math.round(
+                ((totalRevenue - totalRevenueLastMonth) / totalRevenueLastMonth) * 1000,
+            ) / 10
+            : 0;
+
+    const ordersPercentChange =
+        ordersLastMonth > 0
+            ? Math.round(
+                ((ordersThisMonth - ordersLastMonth) / ordersLastMonth) * 1000,
+            ) / 10
+            : 0;
+
+    const activeProd = productCounts.find((g) => g.isActive === true);
+    const inactiveProd = productCounts.find((g) => g.isActive === false);
+    const activeProducts = activeProd?._count.id ?? 0;
+    const totalProducts = activeProducts + (inactiveProd?._count.id ?? 0);
+
+    return {
+        totalRevenue: Math.round(totalRevenue * 100) / 100,
+        totalRevenueLastMonth: Math.round(totalRevenueLastMonth * 100) / 100,
+        revenuePercentChange,
+        ordersReceived: ordersThisMonth,
+        ordersReceivedLastMonth: ordersLastMonth,
+        ordersPercentChange,
+        activeProducts,
+        totalProducts,
+        avgRating: supplier?.rating ? toNum(supplier.rating) : null,
+    };
+}
+
+// ─── Supplier Recent Sales ────────────────────────────────────────────────────
+
+export interface SupplierRecentSale {
+    id: string;
+    orderNumber: string;
+    status: OrderStatusFrontend;
+    buyerName: string;
+    items: { productName: string; quantity: number; unitPrice: number }[];
+    totalAmount: number;
+    createdAt: string;
+}
+
+export async function getSupplierRecentSales(
+    supplierId: string,
+    limit = 5,
+): Promise<SupplierRecentSale[]> {
+    const orders = await prisma.order.findMany({
+        where: { supplierId },
+        orderBy: { createdAt: 'desc' },
+        take: limit,
+        include: {
+            profile: { select: { name: true } },
+            orderItems: {
+                include: {
+                    supplierProduct: {
+                        include: { product: { select: { name: true } } },
+                    },
+                },
+            },
+        },
+    });
+
+    return orders.map((o) => ({
+        id: o.id,
+        orderNumber: orderNumber(o.id),
+        status: STATUS_MAP[o.status] ?? 'aguardando',
+        buyerName: o.profile.name ?? 'Cliente',
+        totalAmount: Math.round(toNum(o.totalPrice) * 100) / 100,
+        createdAt: o.createdAt.toISOString(),
+        items: o.orderItems.map((oi) => ({
+            productName: oi.supplierProduct.product.name,
+            quantity: oi.quantity,
+            unitPrice: Math.round(toNum(oi.unitPrice) * 100) / 100,
+        })),
+    }));
+}

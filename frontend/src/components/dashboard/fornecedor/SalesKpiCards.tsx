@@ -1,16 +1,8 @@
 "use client";
 
-import { TrendingUp, ShoppingBag, Package, TrendingDown } from "lucide-react";
-
-// TODO: substituir por dados reais do Supabase (vendas do fornecedor autenticado)
-const mockSalesKpis = {
-    totalRevenue: 142890,
-    revenueChange: +8.4,   // % vs mês anterior
-    ordersReceived: 47,
-    ordersChange: +12,
-    activeProducts: 12,
-    productsChange: +2,
-};
+import { useEffect, useState } from "react";
+import { TrendingUp, ShoppingBag, Package, TrendingDown, Loader2 } from "lucide-react";
+import { fetchSupplierDashboardSummary, type SupplierDashboardSummary } from "@/services/products.service";
 
 function formatBRL(v: number) {
     return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -38,7 +30,7 @@ function KpiCard({ label, value, change, Icon, accent = "bg-brand-primary/10" }:
             {change !== undefined && (
                 <div className={`flex items-center gap-1 text-xs font-semibold ${positive ? "text-emerald-500" : "text-red-400"}`}>
                     {positive ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
-                    <span>{positive ? "+" : ""}{change}{typeof change === "number" && Math.abs(change) < 50 ? "%" : ""} vs mês anterior</span>
+                    <span>{positive ? "+" : ""}{change}% vs mês anterior</span>
                 </div>
             )}
         </div>
@@ -46,31 +38,48 @@ function KpiCard({ label, value, change, Icon, accent = "bg-brand-primary/10" }:
 }
 
 export default function SalesKpiCards() {
-    const { totalRevenue, revenueChange, ordersReceived, ordersChange, activeProducts, productsChange } = mockSalesKpis;
+    const [data, setData] = useState<SupplierDashboardSummary | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        fetchSupplierDashboardSummary()
+            .then(setData)
+            .catch(() => { })
+            .finally(() => setLoading(false));
+    }, []);
+
+    if (loading) {
+        return (
+            <section className="px-5 mt-4 md:px-6 flex justify-center py-8">
+                <Loader2 className="w-6 h-6 text-brand-primary animate-spin" />
+            </section>
+        );
+    }
+
+    if (!data) return null;
+
     return (
         <section className="px-5 mt-4 md:px-6">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                {/* faturamento ocupa linha inteira no mobile, coluna normal no desktop */}
                 <div className="col-span-2 md:col-span-1">
                     <KpiCard
                         label="Faturamento do mês"
-                        value={formatBRL(totalRevenue)}
-                        change={revenueChange}
+                        value={formatBRL(data.totalRevenue)}
+                        change={data.revenuePercentChange}
                         Icon={TrendingUp}
                         accent="bg-brand-primary/10"
                     />
                 </div>
                 <KpiCard
                     label="Pedidos recebidos"
-                    value={String(ordersReceived)}
-                    change={ordersChange}
+                    value={String(data.ordersReceived)}
+                    change={data.ordersPercentChange}
                     Icon={ShoppingBag}
                     accent="bg-blue-50"
                 />
                 <KpiCard
                     label="Produtos ativos"
-                    value={String(activeProducts)}
-                    change={productsChange}
+                    value={`${data.activeProducts}/${data.totalProducts}`}
                     Icon={Package}
                     accent="bg-amber-50"
                 />

@@ -15,12 +15,13 @@ function toFrontendCategory(brand: string, dbCategory: string): string {
 }
 
 // Reverse: frontend category → brand/dbCategory filter
-function fromFrontendCategory(category: string): { brand?: string; dbCategory?: string } {
+function fromFrontendCategory(category: string): { brand?: string; dbCategory?: string; excludeBrands?: string[] } {
     switch (category) {
         case 'iphones': return { brand: 'Apple' };
         case 'samsung': return { brand: 'Samsung' };
         case 'macbooks': return { dbCategory: 'macbooks' };
         case 'acessorios': return { dbCategory: 'accessories' };
+        case 'outros': return { excludeBrands: ['Apple', 'Samsung'] };
         default: return {};
     }
 }
@@ -124,10 +125,13 @@ export const productsService = {
         const where: Record<string, unknown> = {};
 
         if (query.category) {
-            const { brand, dbCategory } = fromFrontendCategory(query.category);
+            const { brand, dbCategory, excludeBrands } = fromFrontendCategory(query.category);
             if (brand) where['brand'] = brand;
             else if (dbCategory) where['category'] = dbCategory;
-            else where['category'] = query.category;
+            else if (excludeBrands) {
+                where['brand'] = { notIn: excludeBrands };
+                where['category'] = { notIn: ['macbooks', 'accessories'] };
+            } else where['category'] = query.category;
         }
         if (query.brand) where['brand'] = { contains: query.brand, mode: 'insensitive' };
         if (query.model) where['model'] = { contains: query.model, mode: 'insensitive' };
@@ -169,6 +173,7 @@ export const productsService = {
             case 'price_desc': products.sort((a, b) => b.bestPrice - a.bestPrice); break;
             case 'name_asc': products.sort((a, b) => a.name.localeCompare(b.name)); break;
             case 'name_desc': products.sort((a, b) => b.name.localeCompare(a.name)); break;
+            case 'discount_desc': products.sort((a, b) => b.discountPercent - a.discountPercent); break;
             case 'newest': break; // already ordered by DB default
         }
 
@@ -176,8 +181,9 @@ export const productsService = {
         const total = products.length;
         const start = (query.page - 1) * query.limit;
         const paged = products.slice(start, start + query.limit);
+        const totalPages = Math.ceil(total / query.limit);
 
-        const result = { products: paged, total, page: query.page, limit: query.limit };
+        const result = { products: paged, total, page: query.page, limit: query.limit, totalPages };
         await cacheSet(cacheKey, JSON.stringify(result), 120).catch(() => { });
         return result;
     },

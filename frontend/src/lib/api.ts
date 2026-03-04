@@ -59,6 +59,7 @@ export interface BackendUser {
     company?: string;
     phone?: string;
     role: string;
+    supplierId?: string;
     planId?: string;
     planName: string;
     memberSince: string;
@@ -71,6 +72,7 @@ export interface BackendProfile {
     company: string | null;
     phone: string | null;
     role: string;
+    supplierId: string | null;
     planId: string | null;
     createdAt: string;
     updatedAt: string;
