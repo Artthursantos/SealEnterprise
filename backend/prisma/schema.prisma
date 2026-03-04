@@ -16,9 +16,9 @@ model Profile {
   phone        String?
   role         String        @default("comprador")
   planId       String?       @db.Uuid
-  supplierId   String?       @unique @db.Uuid
+  supplierId   String?       @unique @map("supplier_id") @db.Uuid
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedAt    DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   plan         Plan?         @relation(fields: [planId], references: [id])
   supplier     Supplier?     @relation(fields: [supplierId], references: [id])
   subscription Subscription?
