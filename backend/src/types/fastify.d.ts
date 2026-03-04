@@ -11,7 +11,6 @@ declare module 'fastify' {
             company: string | null;
             phone: string | null;
             role: string;
-            supplierId: string | null;
             planId: string | null;
             createdAt: Date;
             updatedAt: Date;

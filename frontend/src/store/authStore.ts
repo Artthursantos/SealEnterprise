@@ -34,7 +34,6 @@ function buildUserFromData(data: AuthData): User {
         email: data.user.email,
         company: data.user.company,
         role: data.user.role as "comprador" | "fornecedor",
-        supplierId: data.user.supplierId,
         planId: data.user.planId ?? "",
         planName: data.user.planName,
         memberSince: data.user.memberSince,
@@ -76,7 +75,6 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
                     name: profile.name,
                     company: profile.company ?? undefined,
                     role: (profile.role as "comprador" | "fornecedor"),
-                    supplierId: profile.supplierId ?? undefined,
                     planId: profile.planId ?? "",
                     planName: profile.plan?.name ?? "Básico",
                     memberSince: new Date(profile.createdAt).toLocaleDateString("pt-BR", {

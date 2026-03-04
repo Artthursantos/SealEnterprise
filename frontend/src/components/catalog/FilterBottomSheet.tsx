@@ -1,10 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { fetchSuppliers } from "@/services/products.service";
-import type { Supplier } from "@/types/supplier";
+import { mockSuppliers } from "@/data/mock/suppliers";
 
 
 const BRANDS = ["Apple", "Samsung", "Google"];
@@ -46,14 +44,6 @@ export default function FilterBottomSheet({
   onApply,
   resultCount,
 }: FilterBottomSheetProps) {
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-
-  useEffect(() => {
-    fetchSuppliers({ limit: 50 })
-      .then((res) => setSuppliers(res.suppliers))
-      .catch(() => { });
-  }, []);
-
   if (!open) return null;
 
   function reset() {
@@ -164,7 +154,7 @@ export default function FilterBottomSheet({
           <section>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fornecedor</h3>
             <div className="space-y-2">
-              {suppliers.map((sup) => {
+              {mockSuppliers.map((sup) => {
                 const active = filters.supplierIds.includes(sup.id);
                 return (
                   <label
@@ -217,14 +207,6 @@ export function FilterSidebar({
   filters: FilterState;
   onApply: (f: FilterState) => void;
 }) {
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
-
-  useEffect(() => {
-    fetchSuppliers({ limit: 50 })
-      .then((res) => setSuppliers(res.suppliers))
-      .catch(() => { });
-  }, []);
-
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900">
       {/* Header */}
@@ -297,7 +279,7 @@ export function FilterSidebar({
         <section>
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fornecedor</h3>
           <div className="space-y-2">
-            {suppliers.map((sup) => {
+            {mockSuppliers.map((sup) => {
               const active = filters.supplierIds.includes(sup.id);
               return (
                 <label

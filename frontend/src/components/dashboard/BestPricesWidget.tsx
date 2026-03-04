@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Star, ShoppingCart, Zap } from "lucide-react";
-import { fetchDashboardBestPrices } from "@/services/dashboard.service";
-import type { BestPriceItem } from "@/services/products.service";
+import { fetchBestPrices, type BestPriceItem } from "@/services/products.service";
 
 function formatBRL(v: number) {
   return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0 });
@@ -15,7 +14,7 @@ export default function BestPricesWidget() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDashboardBestPrices(3)
+    fetchBestPrices(3)
       .then(setItems)
       .catch(() => {/* silently ignore on dashboard */ })
       .finally(() => setLoading(false));

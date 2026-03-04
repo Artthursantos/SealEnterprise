@@ -2,33 +2,32 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Package, CheckCircle2, AlertCircle } from "lucide-react";
+import { ArrowLeft, Package } from "lucide-react";
 import Link from "next/link";
-import { createMyProduct } from "@/services/products.service";
 
-const categories = [
-    { value: "smartphones", label: "Smartphone" },
-    { value: "tablets", label: "Tablet" },
-    { value: "macbooks", label: "MacBook" },
-    { value: "accessories", label: "Acessório" },
+// TODO: integrar com Supabase para persistir o produto cadastrado
+
+const categories = ["iPhone", "Samsung", "Xiaomi", "Motorola", "Outro"];
+const conditions = [
+    { value: "novo", label: "Novo" },
+    { value: "seminovo", label: "Seminovo" },
+    { value: "recondicionado", label: "Recondicionado" },
 ];
 
 export default function NovoProdutoPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
-    const [successMsg, setSuccessMsg] = useState<string | null>(null);
-    const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [form, setForm] = useState({
-        productName: "",
+        name: "",
         sku: "",
-        category: "smartphones",
+        category: "",
         brand: "",
         model: "",
         storage: "",
         color: "",
+        condition: "novo",
         price: "",
         stock: "",
-        paymentTerms: "",
     });
 
     function set(key: string, value: string) {
@@ -38,34 +37,11 @@ export default function NovoProdutoPage() {
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
         setLoading(true);
-        setErrorMsg(null);
-        setSuccessMsg(null);
-
-        try {
-            await createMyProduct({
-                productName: form.productName,
-                brand: form.brand,
-                model: form.model,
-                sku: form.sku,
-                category: form.category,
-                storage: form.storage || undefined,
-                color: form.color || undefined,
-                price: parseFloat(form.price),
-                stock: parseInt(form.stock, 10),
-                paymentTerms: form.paymentTerms || undefined,
-            });
-            setSuccessMsg("Produto cadastrado com sucesso!");
-            setTimeout(() => router.push("/meus-produtos"), 1200);
-        } catch (err: unknown) {
-            const axiosErr = err as { response?: { data?: { error?: { message?: string } } } };
-            const msg = axiosErr?.response?.data?.error?.message || "Erro ao cadastrar produto. Tente novamente.";
-            setErrorMsg(msg);
-        } finally {
-            setLoading(false);
-        }
+        // TODO: chamar a API Supabase para inserir o produto + vincular ao fornecedor autenticado
+        await new Promise((r) => setTimeout(r, 800)); // simulação
+        setLoading(false);
+        router.push("/meus-produtos");
     }
-
-    const canSubmit = !loading && form.productName && form.brand && form.model && form.sku && form.price && form.stock;
 
     return (
         <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28">
@@ -79,24 +55,6 @@ export default function NovoProdutoPage() {
                     <p className="text-xs text-slate-500">Preencha as informações do produto</p>
                 </div>
             </div>
-
-            {/* Messages */}
-            {successMsg && (
-                <div className="px-4 mt-3">
-                    <div className="flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 text-sm p-3 rounded-xl">
-                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                        {successMsg}
-                    </div>
-                </div>
-            )}
-            {errorMsg && (
-                <div className="px-4 mt-3">
-                    <div className="flex items-center gap-2 bg-red-50 dark:bg-red-950/30 text-red-600 text-sm p-3 rounded-xl">
-                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                        {errorMsg}
-                    </div>
-                </div>
-            )}
 
             <form onSubmit={handleSubmit} className="px-4 mt-4 space-y-4">
                 {/* Icon placeholder */}
@@ -112,10 +70,10 @@ export default function NovoProdutoPage() {
                     {
                         title: "Identificação",
                         fields: [
-                            { key: "productName", label: "Nome do produto", placeholder: "iPhone 15 Pro Max 256GB", required: true },
-                            { key: "sku", label: "SKU / Código", placeholder: "APL-IP15PM-256-NT", required: true },
-                            { key: "brand", label: "Marca", placeholder: "Apple", required: true },
-                            { key: "model", label: "Modelo", placeholder: "iPhone 15 Pro Max", required: true },
+                            { key: "name", label: "Nome do produto", placeholder: "iPhone 15 Pro Max 256GB" },
+                            { key: "sku", label: "SKU / Código", placeholder: "APL-IP15PM-256-NT" },
+                            { key: "brand", label: "Marca", placeholder: "Apple" },
+                            { key: "model", label: "Modelo", placeholder: "iPhone 15 Pro Max" },
                         ]
                     },
                     {
@@ -128,9 +86,8 @@ export default function NovoProdutoPage() {
                     {
                         title: "Estoque & Preço",
                         fields: [
-                            { key: "price", label: "Preço (R$)", placeholder: "7299.00", type: "number", required: true },
-                            { key: "stock", label: "Quantidade em estoque", placeholder: "50", type: "number", required: true },
-                            { key: "paymentTerms", label: "Condições de pagamento", placeholder: "Pix, boleto, cartão" },
+                            { key: "price", label: "Preço (R$)", placeholder: "7299.00", type: "number" },
+                            { key: "stock", label: "Quantidade em estoque", placeholder: "50", type: "number" },
                         ]
                     },
                 ].map((section) => (
@@ -138,18 +95,12 @@ export default function NovoProdutoPage() {
                         <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">{section.title}</p>
                         {section.fields.map((field) => (
                             <div key={field.key} className="space-y-1">
-                                <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">
-                                    {field.label}
-                                    {"required" in field && field.required && <span className="text-red-400 ml-0.5">*</span>}
-                                </label>
+                                <label className="text-xs font-semibold text-slate-600 dark:text-slate-400">{field.label}</label>
                                 <input
                                     type={"type" in field ? field.type : "text"}
                                     value={form[field.key as keyof typeof form]}
                                     onChange={(e) => set(field.key, e.target.value)}
                                     placeholder={field.placeholder}
-                                    required={"required" in field ? field.required : false}
-                                    step={"type" in field && field.type === "number" ? "0.01" : undefined}
-                                    min={"type" in field && field.type === "number" ? "0" : undefined}
                                     className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary/40 transition-all"
                                 />
                             </div>
@@ -163,12 +114,29 @@ export default function NovoProdutoPage() {
                     <div className="flex flex-wrap gap-2">
                         {categories.map((c) => (
                             <button
-                                key={c.value}
+                                key={c}
                                 type="button"
-                                onClick={() => set("category", c.value)}
-                                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${form.category === c.value ? "bg-brand-primary text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}
+                                onClick={() => set("category", c)}
+                                className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${form.category === c ? "bg-brand-primary text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}
                             >
-                                {c.label}
+                                {c}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Condition */}
+                <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-card p-4 space-y-3">
+                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Condição</p>
+                    <div className="flex gap-2">
+                        {conditions.map(({ value, label }) => (
+                            <button
+                                key={value}
+                                type="button"
+                                onClick={() => set("condition", value)}
+                                className={`flex-1 py-2.5 rounded-xl text-xs font-semibold transition-all ${form.condition === value ? "bg-brand-primary text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"}`}
+                            >
+                                {label}
                             </button>
                         ))}
                     </div>
@@ -177,7 +145,7 @@ export default function NovoProdutoPage() {
                 {/* Submit */}
                 <button
                     type="submit"
-                    disabled={!canSubmit}
+                    disabled={loading || !form.name || !form.price || !form.stock}
                     className="w-full bg-brand-primary text-white font-bold py-4 rounded-xl text-sm shadow-md active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     {loading ? "Salvando..." : "Cadastrar Produto"}

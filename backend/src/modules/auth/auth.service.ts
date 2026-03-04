@@ -8,22 +8,12 @@ function formatMemberSince(date: Date): string {
     return date.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
 }
 
-function slugify(text: string): string {
-    return text
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
-}
-
 function buildUserPayload(supabaseUser: { id: string; email?: string }, profile: {
     name: string;
     company: string | null;
     phone: string | null;
     role: string;
     planId: string | null;
-    supplierId: string | null;
     createdAt: Date;
     plan: { name: string } | null;
 }) {
@@ -37,7 +27,6 @@ function buildUserPayload(supabaseUser: { id: string; email?: string }, profile:
         planId: profile.planId ?? undefined,
         planName: profile.plan?.name ?? 'Básico',
         memberSince: formatMemberSince(profile.createdAt),
-        supplierId: profile.supplierId ?? undefined,
     };
 }
 
@@ -65,7 +54,7 @@ export class AuthService {
         const sbUser = authData.user;
 
         // 2. Cria/atualiza Profile no banco (o trigger já pode ter criado com dados básicos)
-        let profile = await prisma.profile.upsert({
+        const profile = await prisma.profile.upsert({
             where: { userId: sbUser.id },
             create: {
                 userId: sbUser.id,
@@ -83,33 +72,6 @@ export class AuthService {
             },
             include: { plan: true },
         });
-
-        // 2b. Se for fornecedor, cria a entidade Supplier e vincula ao profile
-        if (input.role === 'fornecedor' && !profile.supplierId) {
-            const supplierName = input.company || input.name;
-            const baseSlug = slugify(supplierName);
-            // Garante slug único adicionando sufixo se necessário
-            let slug = baseSlug;
-            let attempt = 0;
-            while (await prisma.supplier.findUnique({ where: { slug } })) {
-                attempt++;
-                slug = `${baseSlug}-${attempt}`;
-            }
-
-            const supplier = await prisma.supplier.create({
-                data: {
-                    name: supplierName,
-                    slug,
-                    category: 'general',
-                },
-            });
-
-            profile = await prisma.profile.update({
-                where: { id: profile.id },
-                data: { supplierId: supplier.id },
-                include: { plan: true },
-            });
-        }
 
         // 3. Gera session via signInWithPassword para retornar tokens
         const { data: sessionData, error: sessionError } = await this.supabase.auth.signInWithPassword({

@@ -1,8 +1,5 @@
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
 import { suppliersController } from './suppliers.controller.js';
-import { authenticate } from '../../middlewares/auth.middleware.js';
-
-const authHook = { preHandler: [authenticate] };
 
 export async function suppliersRoutes(
     app: FastifyInstance,
@@ -27,72 +24,6 @@ export async function suppliersRoutes(
         },
         suppliersController.list,
     );
-
-    // ─── Authenticated Supplier Product CRUD (must come BEFORE /:id) ──────────
-
-    // GET /suppliers/me/products
-    app.get(
-        '/me/products',
-        {
-            ...authHook,
-            schema: {
-                description: 'Lista os produtos do fornecedor autenticado',
-                tags: ['Fornecedores - Meus Produtos'],
-            },
-        },
-        suppliersController.getMyProducts,
-    );
-
-    // POST /suppliers/me/products
-    app.post(
-        '/me/products',
-        {
-            ...authHook,
-            schema: {
-                description: 'Cadastra um novo produto para o fornecedor autenticado',
-                tags: ['Fornecedores - Meus Produtos'],
-            },
-        },
-        suppliersController.createMyProduct,
-    );
-
-    // PUT /suppliers/me/products/:id
-    app.put(
-        '/me/products/:id',
-        {
-            ...authHook,
-            schema: {
-                description: 'Atualiza preço/estoque de um produto do fornecedor autenticado',
-                tags: ['Fornecedores - Meus Produtos'],
-                params: {
-                    type: 'object',
-                    properties: { id: { type: 'string' } },
-                    required: ['id'],
-                },
-            },
-        },
-        suppliersController.updateMyProduct,
-    );
-
-    // DELETE /suppliers/me/products/:id
-    app.delete(
-        '/me/products/:id',
-        {
-            ...authHook,
-            schema: {
-                description: 'Desativa um produto do fornecedor autenticado',
-                tags: ['Fornecedores - Meus Produtos'],
-                params: {
-                    type: 'object',
-                    properties: { id: { type: 'string' } },
-                    required: ['id'],
-                },
-            },
-        },
-        suppliersController.deleteMyProduct,
-    );
-
-    // ─── Public routes with :id param ─────────────────────────────────────────
 
     // GET /suppliers/:id
     app.get(
