@@ -2,15 +2,15 @@
 
 import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
-import { fetchSuppliers } from "@/services/products.service";
+import { fetchDashboardFeaturedSuppliers } from "@/services/dashboard.service";
 import type { Supplier } from "@/types/supplier";
 
 export default function SuppliersRow() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
 
   useEffect(() => {
-    fetchSuppliers({ limit: 10 })
-      .then((res) => setSuppliers(res.suppliers))
+    fetchDashboardFeaturedSuppliers(10)
+      .then(setSuppliers)
       .catch(() => {/* silently ignore on dashboard */ });
   }, []);
 
