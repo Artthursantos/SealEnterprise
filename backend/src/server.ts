@@ -6,7 +6,9 @@ import { productsRoutes } from './modules/products/products.routes.js';
 import { suppliersRoutes } from './modules/suppliers/suppliers.routes.js';
 import { pricingRoutes } from './modules/pricing/pricing.routes.js';
 import { cartRoutes } from './modules/cart/cart.routes.js';
+import { ordersRoutes } from './modules/orders/order.routes.js';
 import { startPriceSyncWorker, stopPriceSyncWorker } from './jobs/workers/price-sync.worker.js';
+import { startOrderNotifyWorker, stopOrderNotifyWorker } from './jobs/workers/order-notify.worker.js';
 
 async function start() {
     const app = await buildApp();
@@ -43,6 +45,7 @@ async function start() {
     await app.register(suppliersRoutes, { prefix: '/suppliers' });
     await app.register(pricingRoutes, { prefix: '/pricing' });
     await app.register(cartRoutes, { prefix: '/cart' });
+    await app.register(ordersRoutes, { prefix: '/orders' });
 
     try {
         await app.listen({ port: env.PORT, host: '0.0.0.0' });
@@ -51,6 +54,7 @@ async function start() {
 
         // Start background jobs
         await startPriceSyncWorker();
+        await startOrderNotifyWorker();
     } catch (err) {
         app.log.error(err);
         await prisma.$disconnect();
@@ -61,12 +65,14 @@ async function start() {
 // Graceful shutdown
 process.on('SIGTERM', async () => {
     await stopPriceSyncWorker();
+    await stopOrderNotifyWorker();
     await prisma.$disconnect();
     process.exit(0);
 });
 
 process.on('SIGINT', async () => {
     await stopPriceSyncWorker();
+    await stopOrderNotifyWorker();
     await prisma.$disconnect();
     process.exit(0);
 });
