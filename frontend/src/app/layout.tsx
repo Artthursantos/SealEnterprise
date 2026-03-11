@@ -11,9 +11,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Seal Enterprise | Atacado em Tempo Real",
+  title: "Seal Store | Smartphones e Eletrônicos",
   description:
-    "Conectamos lojistas a distribuidores com ranking de preços em tempo real. Sempre comprando pelo melhor preço, sem pesquisa manual.",
+    "Os melhores smartphones e eletrônicos com preços imbatíveis. Compre pelo WhatsApp de forma rápida e segura.",
 };
 
 export default function RootLayout({

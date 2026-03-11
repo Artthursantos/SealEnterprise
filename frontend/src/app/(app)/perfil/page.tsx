@@ -12,25 +12,8 @@ import {
     LogOut,
     PackageSearch,
     Shield,
-    ShoppingBag,
     Star,
-    Store,
 } from "lucide-react";
-
-const roleConfig = {
-    comprador: {
-        label: "Comprador",
-        Icon: ShoppingBag,
-        className: "from-blue-500/10 to-teal-400/10 border-blue-400/20 text-blue-600 dark:text-blue-400",
-        iconClassName: "text-blue-500 fill-blue-500",
-    },
-    fornecedor: {
-        label: "Fornecedor",
-        Icon: Store,
-        className: "from-amber-500/10 to-orange-400/10 border-amber-400/20 text-amber-600 dark:text-amber-400",
-        iconClassName: "text-amber-500 fill-amber-500",
-    },
-} as const;
 
 function Avatar({ name }: { name: string }) {
     return (
@@ -113,9 +96,6 @@ export default function PerfilPage() {
         );
     }
 
-    const role = roleConfig[user.role];
-    const RoleIcon = role.Icon;
-
     return (
         <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28 md:max-w-2xl md:mx-auto md:pb-12">
             {/* Hero do perfil */}
@@ -133,27 +113,14 @@ export default function PerfilPage() {
 
                 {/* Badges: role + plano */}
                 <div className="flex items-center gap-2 flex-wrap justify-center">
-                    {/* Role badge */}
-                    <div
-                        className={cn(
-                            "flex items-center gap-1.5 bg-gradient-to-r border rounded-full px-3.5 py-1.5",
-                            role.className
-                        )}
-                    >
-                        <RoleIcon className={cn("w-3.5 h-3.5", role.iconClassName)} />
-                        <span className="text-xs font-bold">{role.label}</span>
-                    </div>
-
-                    {/* Plan badge */}
+                    {/* Member badge */}
                     <div className="flex items-center gap-1.5 bg-gradient-to-r from-brand-primary/10 to-emerald-400/10 border border-brand-primary/20 rounded-full px-3.5 py-1.5">
                         <Star className="w-3.5 h-3.5 text-brand-primary fill-brand-primary" />
                         <span className="text-xs font-bold text-brand-primary">
-                            Plano {user.planName}
+                            Cliente
                         </span>
                     </div>
                 </div>
-
-                <p className="text-xs text-slate-400">Membro desde {user.memberSince}</p>
             </div>
 
             {/* Seção: Conta */}
@@ -164,8 +131,8 @@ export default function PerfilPage() {
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-card overflow-hidden divide-y divide-slate-100 dark:divide-slate-800">
                     <SettingsRow
                         Icon={Shield}
-                        label="Plano & Assinatura"
-                        description={`Plano ${user.planName} ativo`}
+                        label="Minha Conta"
+                        description="Informações pessoais"
                     />
                     <SettingsRow
                         Icon={Bell}

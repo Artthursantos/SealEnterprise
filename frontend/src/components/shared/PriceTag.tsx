@@ -7,8 +7,6 @@ interface PriceTagProps {
   discountPercent?: number;
   size?: "sm" | "md" | "lg";
   className?: string;
-  /** Show supplier name below the price */
-  supplierName?: string;
 }
 
 function formatBRL(value: number) {
@@ -32,7 +30,6 @@ export default function PriceTag({
   discountPercent,
   size = "md",
   className,
-  supplierName,
 }: PriceTagProps) {
   const computedDiscount =
     discountPercent ??
@@ -64,9 +61,6 @@ export default function PriceTag({
         )}
       </div>
 
-      {supplierName && (
-        <span className="text-xs text-slate-400 font-medium">{supplierName}</span>
-      )}
     </div>
   );
 }

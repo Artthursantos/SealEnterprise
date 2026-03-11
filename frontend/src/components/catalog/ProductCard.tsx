@@ -83,7 +83,6 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
             size="sm"
             produto={product.model}
             preco={product.price}
-            fornecedor=""
           />
         </div>
       </div>

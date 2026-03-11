@@ -136,7 +136,6 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             size="md"
             produto={p.model}
             preco={p.price}
-            fornecedor=""
             quantidade={qty}
             label="Fechar Pedido via WhatsApp"
           />
