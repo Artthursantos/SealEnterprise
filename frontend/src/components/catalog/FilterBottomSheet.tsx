@@ -2,7 +2,6 @@
 
 import { X, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { mockSuppliers } from "@/data/mock/suppliers";
 
 
 const BRANDS = ["Apple", "Samsung", "Google"];
@@ -20,7 +19,6 @@ export interface FilterState {
   brands: string[];
   models: string[];
   storages: string[];
-  supplierIds: string[];
   priceMin: number;
   priceMax: number;
 }
@@ -47,7 +45,7 @@ export default function FilterBottomSheet({
   if (!open) return null;
 
   function reset() {
-    onApply({ brands: [], models: [], storages: [], supplierIds: [], priceMin: 0, priceMax: 99999 });
+    onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 });
   }
 
   return (
@@ -150,39 +148,7 @@ export default function FilterBottomSheet({
             </div>
           </section>
 
-          {/* Fornecedor */}
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fornecedor</h3>
-            <div className="space-y-2">
-              {mockSuppliers.map((sup) => {
-                const active = filters.supplierIds.includes(sup.id);
-                return (
-                  <label
-                    key={sup.id}
-                    className="flex items-center justify-between p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className="size-8 rounded-lg flex items-center justify-center text-white text-xs font-black"
-                        style={{ backgroundColor: sup.color }}
-                      >
-                        {sup.initials}
-                      </div>
-                      <span className="font-semibold text-sm">{sup.name}</span>
-                    </div>
-                    <input
-                      type="checkbox"
-                      checked={active}
-                      onChange={() =>
-                        onApply({ ...filters, supplierIds: toggle(filters.supplierIds, sup.id) })
-                      }
-                      className="size-5 rounded text-brand-primary focus:ring-brand-primary border-slate-300 accent-brand-primary"
-                    />
-                  </label>
-                );
-              })}
-            </div>
-          </section>
+
         </div>
 
         {/* CTA */}
@@ -214,7 +180,7 @@ export function FilterSidebar({
         <h2 className="text-sm font-bold text-slate-900 dark:text-white">Filtros</h2>
         <button
           onClick={() =>
-            onApply({ brands: [], models: [], storages: [], supplierIds: [], priceMin: 0, priceMax: 99999 })
+            onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 })
           }
           className="text-xs text-brand-primary font-semibold hover:underline"
         >
@@ -275,39 +241,7 @@ export function FilterSidebar({
           </div>
         </section>
 
-        {/* Fornecedor */}
-        <section>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Fornecedor</h3>
-          <div className="space-y-2">
-            {mockSuppliers.map((sup) => {
-              const active = filters.supplierIds.includes(sup.id);
-              return (
-                <label
-                  key={sup.id}
-                  className="flex items-center justify-between p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30 cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className="size-7 rounded-lg flex items-center justify-center text-white text-[10px] font-black"
-                      style={{ backgroundColor: sup.color }}
-                    >
-                      {sup.initials}
-                    </div>
-                    <span className="font-semibold text-sm">{sup.name.split(" ")[0]}</span>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={active}
-                    onChange={() =>
-                      onApply({ ...filters, supplierIds: toggle(filters.supplierIds, sup.id) })
-                    }
-                    className="size-4 rounded text-brand-primary focus:ring-brand-primary border-slate-300 accent-brand-primary"
-                  />
-                </label>
-              );
-            })}
-          </div>
-        </section>
+
       </div>
     </div>
   );

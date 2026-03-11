@@ -1,13 +1,12 @@
 "use client";
 
-import { X, BatteryCharging, Monitor, Camera, TrendingDown, ShoppingCart } from "lucide-react";
+import { X, BatteryCharging, Monitor, Camera, ShoppingCart } from "lucide-react";
 import { Product } from "@/types/product";
 import QuantityStepper from "@/components/shared/QuantityStepper";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import { useCartStore } from "@/store/cartStore";
-import { cn } from "@/lib/utils";
 import { useState, useEffect } from "react";
-import { fetchProductById, fetchProductRanking, type ProductRanking } from "@/services/products.service";
+import { fetchProductById } from "@/services/products.service";
 
 interface ProductDetailSheetProps {
   product: Product | null;
@@ -23,36 +22,26 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
   const [qty, setQty] = useState(1);
   const addItem = useCartStore((s) => s.addItem);
   const [detail, setDetail] = useState<Product | null>(null);
-  const [ranking, setRanking] = useState<ProductRanking | null>(null);
 
-  // Fetch enriched detail + ranking when the sheet opens
+  // Fetch enriched detail when the sheet opens
   useEffect(() => {
     if (!open || !product) {
       setDetail(null);
-      setRanking(null);
       return;
     }
     setDetail(product); // show immediately with list data
-    Promise.all([
-      fetchProductById(product.id),
-      fetchProductRanking(product.id),
-    ])
-      .then(([full, rank]) => {
-        setDetail(full);
-        setRanking(rank);
-      })
+    fetchProductById(product.id)
+      .then((full) => { if (full) setDetail(full); })
       .catch(() => {/* keep list data on error */ });
   }, [open, product?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!open || !product) return null;
 
   const p = detail ?? product;
-  const bestSupplier = p.suppliers.find((s) => s.isBestPrice) ?? p.suppliers[0];
-  const totalEstimated = (bestSupplier?.price ?? 0) * qty;
+  const totalEstimated = p.price * qty;
 
   function handleAddToCart() {
-    if (!bestSupplier?.supplierProductId) return;
-    addItem(bestSupplier.supplierProductId, qty);
+    addItem(p.id, qty);
     onClose();
   }
 
@@ -88,21 +77,16 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto pb-48 no-scrollbar">
-          {/* Image gallery */}
+          {/* Image */}
           <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 px-4 py-4">
-            {p.images.length > 0 ? p.images.map((img, i) => (
-              <div
-                key={i}
-                className="min-w-[85%] snap-center aspect-square rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center p-6"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img} alt={`${p.name} ${i + 1}`} className="w-full h-full object-contain" />
-              </div>
-            )) : (
-              <div className="min-w-[85%] snap-center aspect-square rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 text-sm">
-                Sem imagem
-              </div>
-            )}
+            <div className="min-w-[85%] snap-center aspect-square rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center p-6">
+              {p.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.imageUrl} alt={p.name} className="w-full h-full object-contain" />
+              ) : (
+                <div className="w-full h-full bg-slate-200 dark:bg-slate-700 rounded-xl" />
+              )}
+            </div>
           </div>
 
           {/* Specs grid */}
@@ -121,88 +105,23 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             </div>
           )}
 
-          {/* Price ranking */}
+          {/* Price */}
           <div className="px-4 pt-4 pb-2">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">Ranking de Distribuidores</h3>
-              <span className="text-brand-primary text-xs font-bold flex items-center gap-1">
-                <TrendingDown className="w-3.5 h-3.5" />
-                Melhor Preço
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-base text-slate-900 dark:text-white">Preço</h3>
+              <span className="text-brand-primary text-2xl font-black">
+                {p.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
               </span>
             </div>
-
-            <div className="space-y-3">
-              {(ranking?.ranking ?? p.suppliers.map((s, i) => ({
-                rank: i + 1,
-                supplierProductId: s.supplierId,
-                supplierId: s.supplierId,
-                supplierName: s.supplierName,
-                price: s.price,
-                stock: s.stock,
-                paymentConditions: s.paymentConditions,
-                isBestPrice: s.isBestPrice ?? i === 0,
-                diffFromAvg: 0,
-                percentBelowAverage: 0,
-              })))
-                .map((sup, i) => (
-                  <div
-                    key={sup.supplierId}
-                    className={cn(
-                      "relative rounded-xl p-4 border",
-                      i === 0
-                        ? "bg-brand-primary/10 dark:bg-brand-primary/5 border-2 border-brand-primary"
-                        : i >= 2
-                          ? "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 opacity-75"
-                          : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
-                    )}
-                  >
-                    {i === 0 && (
-                      <div className="absolute -top-2.5 left-4 bg-brand-primary text-slate-900 text-[10px] font-black px-2 py-0.5 rounded-full uppercase">
-                        Melhor Preço
-                      </div>
-                    )}
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className="font-bold text-slate-900 dark:text-white text-sm">{sup.supplierName}</p>
-                        <div className="flex items-center gap-1.5 mt-1">
-                          <span
-                            className={cn(
-                              "w-2 h-2 rounded-full",
-                              sup.stock <= 10 ? "bg-amber-500" : "bg-brand-primary"
-                            )}
-                          />
-                          <p className="text-slate-500 text-xs">
-                            Estoque:{" "}
-                            <span className="font-bold text-slate-700 dark:text-slate-300">{sup.stock} un</span>
-                          </p>
-                        </div>
-                        {sup.percentBelowAverage > 0 && (
-                          <p className="text-emerald-600 text-[10px] font-bold mt-1">
-                            ↓ {sup.percentBelowAverage.toFixed(1)}% abaixo da média
-                          </p>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <p
-                          className={cn(
-                            "font-black text-base",
-                            i === 0 ? "text-slate-900 dark:text-white" : "text-slate-700 dark:text-slate-300"
-                          )}
-                        >
-                          {formatBRL(sup.price)}
-                        </p>
-                        <p className="text-slate-400 text-[10px]">{sup.paymentConditions}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-            </div>
+            {p.stock <= 10 && p.stock > 0 && (
+              <p className="text-amber-600 text-xs font-bold mt-1">⚠ Apenas {p.stock} em estoque</p>
+            )}
           </div>
 
           {/* Quantity */}
           <div className="px-4 py-6 border-t border-slate-100 dark:border-slate-800 mt-4">
-            <h3 className="font-bold mb-4 text-slate-900 dark:text-white">Quantidade para Pedido</h3>
-            <QuantityStepper value={qty} onChange={setQty} min={1} max={bestSupplier?.stock ?? 99} />
+            <h3 className="font-bold mb-4 text-slate-900 dark:text-white">Quantidade</h3>
+            <QuantityStepper value={qty} onChange={setQty} min={1} max={p.stock > 0 ? p.stock : 99} />
           </div>
         </div>
 
@@ -216,8 +135,8 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             variant="full"
             size="md"
             produto={p.model}
-            preco={bestSupplier?.price ?? 0}
-            fornecedor={bestSupplier?.supplierName ?? ""}
+            preco={p.price}
+            fornecedor=""
             quantidade={qty}
             label="Fechar Pedido via WhatsApp"
           />

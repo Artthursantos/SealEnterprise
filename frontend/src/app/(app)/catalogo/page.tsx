@@ -16,7 +16,6 @@ const DEFAULT_FILTERS: FilterState = {
     brands: [],
     models: [],
     storages: [],
-    supplierIds: [],
     priceMin: 0,
     priceMax: 99999,
 };
@@ -56,26 +55,20 @@ export default function CatalogoPage() {
         return () => clearTimeout(timer);
     }, [loadProducts, search]);
 
-    // Apply multi-select filters client-side (brand / model / storage / supplier)
+    // Apply multi-select filters client-side (brand / model / storage)
     const filtered = useMemo(() => {
         return products.filter((p) => {
             if (filters.brands.length && !filters.brands.includes(p.brand)) return false;
             if (filters.models.length && !filters.models.includes(p.model)) return false;
-            if (filters.storages.length && !filters.storages.includes(p.storage)) return false;
-            if (
-                filters.supplierIds.length &&
-                !p.suppliers.some((s) => filters.supplierIds.includes(s.supplierId))
-            )
-                return false;
+            if (filters.storages.length && !filters.storages.includes(p.storage ?? "")) return false;
             return true;
         });
-    }, [products, filters.brands, filters.models, filters.storages, filters.supplierIds]);
+    }, [products, filters.brands, filters.models, filters.storages]);
 
     const activeFilterCount = [
         filters.brands.length,
         filters.models.length,
         filters.storages.length,
-        filters.supplierIds.length,
     ].reduce((a, b) => a + b, 0);
 
     return (
