@@ -5,140 +5,140 @@ import { createClient } from "@/lib/supabase/client";
 import type { UserProfile } from "@/types/user";
 
 export interface AppUser {
-  id: string;
-  email: string;
-  name: string;
-  company?: string;
-  phone?: string;
+    id: string;
+    email: string;
+    name: string;
+    company?: string;
+    phone?: string;
 }
 
 interface AuthState {
-  user: AppUser | null;
-  profile: UserProfile | null;
-  loading: boolean;
-  setUser: (user: AppUser | null) => void;
-  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (params: {
-    email: string;
-    password: string;
-    name: string;
-    company?: string;
-  }) => Promise<{ error: string | null }>;
-  signOut: () => Promise<void>;
-  loadSession: () => Promise<void>;
+    user: AppUser | null;
+    profile: UserProfile | null;
+    loading: boolean;
+    setUser: (user: AppUser | null) => void;
+    signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+    signUp: (params: {
+        email: string;
+        password: string;
+        name: string;
+        company?: string;
+    }) => Promise<{ error: string | null }>;
+    signOut: () => Promise<void>;
+    loadSession: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()((set) => ({
-  user: null,
-  profile: null,
-  loading: true,
+    user: null,
+    profile: null,
+    loading: true,
 
-  setUser: (user) => set({ user }),
+    setUser: (user) => set({ user }),
 
-  loadSession: async () => {
-    const supabase = createClient();
-    const { data: { session } } = await supabase.auth.getSession();
+    loadSession: async () => {
+        const supabase = createClient();
+        const { data: { session } } = await supabase.auth.getSession();
 
-    if (!session) {
-      set({ user: null, profile: null, loading: false });
-      return;
-    }
-
-    const u = session.user;
-
-    // Busca perfil do Supabase
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", u.id)
-      .single();
-
-    const profile: UserProfile | null = profileData
-      ? {
-          id: profileData.id,
-          name: profileData.name,
-          company: profileData.company ?? undefined,
-          phone: profileData.phone ?? undefined,
-          createdAt: profileData.created_at ?? "",
+        if (!session) {
+            set({ user: null, profile: null, loading: false });
+            return;
         }
-      : null;
 
-    set({
-      loading: false,
-      user: {
-        id: u.id,
-        email: u.email ?? "",
-        name: profile?.name ?? u.user_metadata?.name ?? "",
-        company: profile?.company,
-        phone: profile?.phone,
-      },
-      profile,
-    });
-  },
+        const u = session.user;
 
-  signIn: async (email, password) => {
-    const supabase = createClient();
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        // Busca perfil do Supabase
+        const { data: profileData } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", u.id)
+            .single();
 
-    if (error || !data.session) {
-      return { error: "E-mail ou senha inválidos." };
-    }
+        const profile: UserProfile | null = profileData
+            ? {
+                id: profileData.id,
+                name: profileData.name,
+                company: profileData.company ?? undefined,
+                phone: profileData.phone ?? undefined,
+                createdAt: profileData.created_at ?? "",
+            }
+            : null;
 
-    const u = data.user;
-    const { data: profileData } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", u.id)
-      .single();
+        set({
+            loading: false,
+            user: {
+                id: u.id,
+                email: u.email ?? "",
+                name: profile?.name ?? u.user_metadata?.name ?? "",
+                company: profile?.company,
+                phone: profile?.phone,
+            },
+            profile,
+        });
+    },
 
-    const profile: UserProfile | null = profileData
-      ? {
-          id: profileData.id,
-          name: profileData.name,
-          company: profileData.company ?? undefined,
-          phone: profileData.phone ?? undefined,
-          createdAt: profileData.created_at ?? "",
+    signIn: async (email, password) => {
+        const supabase = createClient();
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+        if (error || !data.session) {
+            return { error: "E-mail ou senha inválidos." };
         }
-      : null;
 
-    set({
-      user: {
-        id: u.id,
-        email: u.email ?? "",
-        name: profile?.name ?? u.user_metadata?.name ?? "",
-        company: profile?.company,
-        phone: profile?.phone,
-      },
-      profile,
-    });
+        const u = data.user;
+        const { data: profileData } = await supabase
+            .from("profiles")
+            .select("*")
+            .eq("id", u.id)
+            .single();
 
-    return { error: null };
-  },
+        const profile: UserProfile | null = profileData
+            ? {
+                id: profileData.id,
+                name: profileData.name,
+                company: profileData.company ?? undefined,
+                phone: profileData.phone ?? undefined,
+                createdAt: profileData.created_at ?? "",
+            }
+            : null;
 
-  signUp: async ({ email, password, name, company }) => {
-    const supabase = createClient();
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { name, company: company ?? null },
-      },
-    });
+        set({
+            user: {
+                id: u.id,
+                email: u.email ?? "",
+                name: profile?.name ?? u.user_metadata?.name ?? "",
+                company: profile?.company,
+                phone: profile?.phone,
+            },
+            profile,
+        });
 
-    if (error) {
-      if (error.message.includes("already registered"))
-        return { error: "E-mail já cadastrado." };
-      return { error: error.message };
-    }
+        return { error: null };
+    },
 
-    return { error: null };
-  },
+    signUp: async ({ email, password, name, company }) => {
+        const supabase = createClient();
+        const { error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                data: { name, company: company ?? null },
+            },
+        });
 
-  signOut: async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    set({ user: null, profile: null });
-  },
+        if (error) {
+            if (error.message.includes("already registered"))
+                return { error: "E-mail já cadastrado." };
+            return { error: error.message };
+        }
+
+        return { error: null };
+    },
+
+    signOut: async () => {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+        set({ user: null, profile: null });
+    },
 }));
 
 interface AuthState {
