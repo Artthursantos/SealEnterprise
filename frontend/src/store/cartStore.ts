@@ -2,16 +2,15 @@
 
 import { create } from "zustand";
 import {
-    CartItemApi,
-    apiFetchCart,
-    apiAddCartItem,
-    apiUpdateCartItem,
-    apiRemoveCartItem,
-    apiClearCart,
+    CartItem,
+    fetchCart,
+    addCartItem,
+    updateCartItem,
+    removeCartItem,
+    clearCart as clearCartService,
 } from "@/services/cart.service";
 
-// Re-export so components can import CartItem from "cartStore" without breaking
-export type CartItem = CartItemApi;
+export type { CartItem };
 
 interface CartState {
     items: CartItem[];
@@ -20,11 +19,8 @@ interface CartState {
     loading: boolean;
     synced: boolean;
 
-    // Sync from server
     loadCart: () => Promise<void>;
-
-    // Mutations (optimistic + API)
-    addItem: (supplierProductId: string, quantity?: number) => Promise<void>;
+    addItem: (productId: string, quantity?: number) => Promise<void>;
     updateQty: (cartItemId: string, qty: number) => Promise<void>;
     removeItem: (cartItemId: string) => Promise<void>;
     clearCart: () => Promise<void>;
@@ -33,7 +29,7 @@ interface CartState {
 function computeTotals(items: CartItem[]) {
     return {
         totalItems: items.reduce((acc, i) => acc + i.quantity, 0),
-        totalAmount: items.reduce((acc, i) => acc + i.subtotal, 0),
+        totalAmount: items.reduce((acc, i) => acc + i.product.price * i.quantity, 0),
     };
 }
 
@@ -47,13 +43,8 @@ export const useCartStore = create<CartState>()((set, get) => ({
     loadCart: async () => {
         set({ loading: true });
         try {
-            const cart = await apiFetchCart();
-            set({
-                items: cart.items,
-                totalItems: cart.totalItems,
-                totalAmount: cart.totalAmount,
-                synced: true,
-            });
+            const items = await fetchCart();
+            set({ items, ...computeTotals(items), synced: true });
         } catch {
             // keep existing state on error
         } finally {
@@ -61,41 +52,32 @@ export const useCartStore = create<CartState>()((set, get) => ({
         }
     },
 
-    addItem: async (supplierProductId, quantity = 1) => {
+    addItem: async (productId, quantity = 1) => {
         try {
-            const cart = await apiAddCartItem(supplierProductId, quantity);
-            set({
-                items: cart.items,
-                totalItems: cart.totalItems,
-                totalAmount: cart.totalAmount,
-            });
+            await addCartItem(productId, quantity);
+            const items = await fetchCart();
+            set({ items, ...computeTotals(items), synced: true });
         } catch {
-            // silent — toast can be handled by caller
+            // silent — toast handled by caller
         }
     },
 
     updateQty: async (cartItemId, qty) => {
-        // Optimistic
         const prev = get().items;
+        // Optimistic update
         if (qty <= 0) {
             const items = prev.filter((i) => i.id !== cartItemId);
             set({ items, ...computeTotals(items) });
         } else {
             const items = prev.map((i) =>
-                i.id === cartItemId ? { ...i, quantity: qty, subtotal: i.unitPrice * qty } : i
+                i.id === cartItemId ? { ...i, quantity: qty } : i
             );
             set({ items, ...computeTotals(items) });
         }
-        // Sync
         try {
-            const cart = await apiUpdateCartItem(cartItemId, qty);
-            set({
-                items: cart.items,
-                totalItems: cart.totalItems,
-                totalAmount: cart.totalAmount,
-            });
+            await updateCartItem(cartItemId, qty);
         } catch {
-            // Rollback
+            // Rollback on error
             set({ items: prev, ...computeTotals(prev) });
         }
     },
@@ -105,31 +87,20 @@ export const useCartStore = create<CartState>()((set, get) => ({
         // Optimistic
         const items = prev.filter((i) => i.id !== cartItemId);
         set({ items, ...computeTotals(items) });
-        // Sync
         try {
-            const cart = await apiRemoveCartItem(cartItemId);
-            set({
-                items: cart.items,
-                totalItems: cart.totalItems,
-                totalAmount: cart.totalAmount,
-            });
+            await removeCartItem(cartItemId);
         } catch {
-            // Rollback
             set({ items: prev, ...computeTotals(prev) });
         }
     },
 
     clearCart: async () => {
         const prev = get().items;
-        // Optimistic
         set({ items: [], totalItems: 0, totalAmount: 0 });
-        // Sync
         try {
-            await apiClearCart();
+            await clearCartService();
         } catch {
-            // Rollback
             set({ items: prev, ...computeTotals(prev) });
         }
     },
 }));
-
