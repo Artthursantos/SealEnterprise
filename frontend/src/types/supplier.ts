@@ -1,13 +1,2 @@
-export interface Supplier {
-    id: string;
-    name: string;
-    logo?: string;
-    initials: string;
-    color: string;
-    rating: number;
-    totalProducts: number;
-    avgDeliveryDays: number;
-    acceptedPayments: string[];
-    verified: boolean;
-    location: string;
-}
+// Fornecedores removidos na versão B2C — arquivo mantido para compatibilidade de imports existentes
+export type Supplier = never;

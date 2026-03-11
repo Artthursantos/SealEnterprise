@@ -1,183 +1,91 @@
-import { api } from "@/lib/api";
+import { createClient } from "@/lib/supabase/client";
 import type { Product, ProductCategory } from "@/types/product";
-import type { Supplier } from "@/types/supplier";
+import { getProductImageUrl } from "@/lib/product-image";
 
-// ── Query types ──────────────────────────────────────────────────────────────
+const supabase = createClient();
 
-export interface ProductsQuery {
-    category?: ProductCategory | "all";
-    brand?: string;
-    model?: string;
-    storage?: string;
-    color?: string;
-    supplierId?: string;
-    minPrice?: number;
-    maxPrice?: number;
-    inStock?: boolean;
-    sort?: "price_asc" | "price_desc" | "name_asc" | "discount_desc";
-    page?: number;
-    limit?: number;
-    search?: string;
+export interface FetchProductsQuery {
+  category?: ProductCategory;
+  search?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  limit?: number;
+  offset?: number;
 }
 
-export interface ProductsResponse {
-    products: Product[];
-    total: number;
-    page: number;
-    totalPages: number;
+function mapRow(row: Record<string, unknown>): Product {
+  const imageUrl =
+    (row.image_url as string | null) ||
+    getProductImageUrl(row.sku as string);
+
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    sku: row.sku as string,
+    brand: row.brand as string,
+    model: row.model as string,
+    category: row.category as Product["category"],
+    storage: row.storage as string | undefined,
+    color: row.color as string | undefined,
+    condition: row.condition as Product["condition"],
+    price: Number(row.price),
+    stock: Number(row.stock),
+    imageUrl,
+    specs: row.specs as Product["specs"],
+    isActive: row.is_active as boolean,
+    createdAt: row.created_at as string,
+    updatedAt: row.updated_at as string,
+  };
 }
 
-export interface CategoryItem {
-    name: ProductCategory;
-    count: number;
+export async function fetchProducts(query: FetchProductsQuery = {}): Promise<{
+  products: Product[];
+  total: number;
+}> {
+  let q = supabase
+    .from("products")
+    .select("*", { count: "exact" })
+    .eq("is_active", true)
+    .order("updated_at", { ascending: false });
+
+  if (query.category) q = q.eq("category", query.category);
+  if (query.search) q = q.ilike("name", `%${query.search}%`);
+  if (query.minPrice) q = q.gte("price", query.minPrice);
+  if (query.maxPrice) q = q.lte("price", query.maxPrice);
+  if (query.limit) q = q.limit(query.limit);
+  if (query.offset)
+    q = q.range(query.offset, query.offset + (query.limit ?? 20) - 1);
+
+  const { data, error, count } = await q;
+  if (error) throw new Error(error.message);
+
+  return {
+    products: (data ?? []).map(mapRow),
+    total: count ?? 0,
+  };
 }
 
-export interface SuppliersQuery {
-    category?: string;
-    page?: number;
-    limit?: number;
+export async function fetchProductById(id: string): Promise<Product | null> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .eq("is_active", true)
+    .single();
+
+  if (error) return null;
+  return mapRow(data);
 }
 
-export interface SuppliersResponse {
-    suppliers: Supplier[];
-    total: number;
-    page: number;
-    totalPages: number;
-}
+export async function fetchFeaturedProducts(limit = 6): Promise<Product[]> {
+  const { data, error } = await supabase
+    .from("products")
+    .select("*")
+    .eq("is_active", true)
+    .gt("stock", 0)
+    .order("updated_at", { ascending: false })
+    .limit(limit);
 
-// ── Products ─────────────────────────────────────────────────────────────────
-
-export async function fetchProducts(query?: ProductsQuery): Promise<ProductsResponse> {
-    const params = new URLSearchParams();
-
-    if (query) {
-        if (query.category && query.category !== "all") params.set("category", query.category);
-        if (query.brand) params.set("brand", query.brand);
-        if (query.model) params.set("model", query.model);
-        if (query.storage) params.set("storage", query.storage);
-        if (query.color) params.set("color", query.color);
-        if (query.supplierId) params.set("supplierId", query.supplierId);
-        if (query.minPrice !== undefined) params.set("minPrice", String(query.minPrice));
-        if (query.maxPrice !== undefined && query.maxPrice < 99999) params.set("maxPrice", String(query.maxPrice));
-        if (query.inStock !== undefined) params.set("inStock", String(query.inStock));
-        if (query.sort) params.set("sort", query.sort);
-        if (query.page) params.set("page", String(query.page));
-        if (query.limit) params.set("limit", String(query.limit));
-        if (query.search) params.set("search", query.search);
-    }
-
-    const qs = params.toString();
-    const res = await api.get<{ success: true; data: ProductsResponse }>(
-        `/products${qs ? `?${qs}` : ""}`
-    );
-    return res.data.data;
-}
-
-export async function fetchProductCategories(): Promise<CategoryItem[]> {
-    const res = await api.get<{ success: true; data: CategoryItem[] }>("/products/categories");
-    return res.data.data;
-}
-
-export async function fetchProductById(id: string): Promise<Product> {
-    const res = await api.get<{ success: true; data: Product }>(`/products/${id}`);
-    return res.data.data;
-}
-
-// ── Suppliers ────────────────────────────────────────────────────────────────
-
-export async function fetchSuppliers(query?: SuppliersQuery): Promise<SuppliersResponse> {
-    const params = new URLSearchParams();
-
-    if (query) {
-        if (query.category) params.set("category", query.category);
-        if (query.page) params.set("page", String(query.page));
-        if (query.limit) params.set("limit", String(query.limit));
-    }
-
-    const qs = params.toString();
-    const res = await api.get<{ success: true; data: SuppliersResponse }>(
-        `/suppliers${qs ? `?${qs}` : ""}`
-    );
-    return res.data.data;
-}
-
-export async function fetchSupplierById(id: string): Promise<Supplier> {
-    const res = await api.get<{ success: true; data: Supplier }>(`/suppliers/${id}`);
-    return res.data.data;
-}
-
-export async function fetchSupplierProducts(supplierId: string): Promise<Product[]> {
-    const res = await api.get<{ success: true; data: Product[] }>(
-        `/suppliers/${supplierId}/products`
-    );
-    return res.data.data;
-}
-
-// ── Pricing ──────────────────────────────────────────────────────────────────
-
-export interface BestPriceItem {
-    productId: string;
-    name: string;
-    model: string;
-    brand: string;
-    storage: string;
-    category: string;
-    images: string[];
-    bestPrice: number;
-    avgPrice: number;
-    discountPercent: number;
-    supplierName: string;
-    supplierId: string;
-    supplierProductId: string;
-    stock: number;
-    paymentConditions: string;
-    percentBelowAverage: number;
-}
-
-export interface SupplierRankEntry {
-    rank: number;
-    supplierProductId: string;
-    supplierId: string;
-    supplierName: string;
-    price: number;
-    stock: number;
-    paymentConditions: string;
-    isBestPrice: boolean;
-    diffFromAvg: number;
-    percentBelowAverage: number;
-}
-
-export interface ProductRanking {
-    productId: string;
-    productName: string;
-    avgPrice: number;
-    bestPrice: number;
-    ranking: SupplierRankEntry[];
-}
-
-export async function fetchBestPrices(limit = 5, category?: string): Promise<BestPriceItem[]> {
-    const params = new URLSearchParams({ limit: String(limit) });
-    if (category) params.set("category", category);
-    const res = await api.get<{ success: true; data: BestPriceItem[] }>(
-        `/pricing/best-prices?${params.toString()}`
-    );
-    return res.data.data;
-}
-
-export async function fetchProductRanking(productId: string): Promise<ProductRanking> {
-    const res = await api.get<{ success: true; data: ProductRanking }>(
-        `/pricing/ranking/${productId}`
-    );
-    return res.data.data;
-}
-
-export async function fetchPriceHistory(
-    supplierProductId: string,
-    days = 30
-): Promise<{ price: number; recordedAt: string }[]> {
-    const res = await api.get<{
-        success: true;
-        data: { price: number; recordedAt: string }[];
-    }>(`/pricing/history/${supplierProductId}?days=${days}`);
-    return res.data.data;
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(mapRow);
 }

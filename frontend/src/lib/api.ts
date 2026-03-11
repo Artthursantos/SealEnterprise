@@ -1,6 +1,6 @@
-import axios from 'axios';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3333';
+// api.ts removido na versão B2C — todos os dados vêm diretamente do Supabase.
+// Arquivo mantido vazio para evitar erros em imports ainda não migrados.
+export {};
 
 export const api = axios.create({
     baseURL: API_URL,
