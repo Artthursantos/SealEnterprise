@@ -1,23 +1,20 @@
-import { UserPlus, BarChart3, MessageCircle } from "lucide-react";
+import { ShoppingBag, ShoppingCart, MessageCircle } from "lucide-react";
 
 const steps = [
   {
-    Icon: UserPlus,
-    title: "Entre na plataforma",
-    description: "Crie sua conta em segundos e tenha acesso imediato ao painel de distribuidores.",
-    live: false,
+    Icon: ShoppingBag,
+    title: "Escolha seu produto",
+    description: "Navegue pelo catálogo com filtros por modelo, armazenamento e cor.",
   },
   {
-    Icon: BarChart3,
-    title: "Compare preços",
-    description: "Visualize o ranking dos melhores fornecedores atualizado a cada minuto.",
-    live: true,
+    Icon: ShoppingCart,
+    title: "Adicione ao carrinho",
+    description: "Selecione a quantidade e revise seu pedido antes de finalizar.",
   },
   {
     Icon: MessageCircle,
-    title: "Peça pelo WhatsApp",
-    description: "Finalize seu pedido de forma prática diretamente com o fornecedor escolhido.",
-    live: false,
+    title: "Finalize via WhatsApp",
+    description: "Envie seu pedido com um clique. Confirmamos e entregamos para você.",
   },
 ];
 
@@ -38,7 +35,7 @@ export default function HowItWorksSection() {
           {/* Vertical line */}
           <div className="absolute left-6 top-4 bottom-4 w-0.5 bg-slate-200 dark:bg-slate-700" />
 
-          {steps.map(({ Icon, title, description, live }, i) => (
+          {steps.map(({ Icon, title, description }, i) => (
             <div key={i} className={`relative flex gap-6 ${i < steps.length - 1 ? "pb-10" : ""}`}>
               <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-800 border-2 border-brand-primary shadow-sm">
                 <Icon className="w-5 h-5 text-brand-primary" strokeWidth={2} />
@@ -50,15 +47,6 @@ export default function HowItWorksSection() {
                 <p className="text-slate-600 dark:text-slate-400 text-sm mt-2 leading-relaxed">
                   {description}
                 </p>
-                {live && (
-                  <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-brand-primary uppercase">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-primary opacity-75" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-primary" />
-                    </span>
-                    Live Updates
-                  </div>
-                )}
               </div>
             </div>
           ))}

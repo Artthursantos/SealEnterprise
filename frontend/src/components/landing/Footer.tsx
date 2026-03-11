@@ -1,11 +1,38 @@
 import Link from "next/link";
 import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
-const links = {
-  Produto: ["Funcionalidades", "Preços", "Case Studies"],
-  Suporte: ["Central de Ajuda", "Contato", "API Docs"],
-  Empresa: ["Sobre Nós", "Carreiras", "Blog"],
-};
+const linkGroups: { title: string; items: { label: string; href: string }[] }[] = [
+  {
+    title: "Loja",
+    items: [
+      { label: "Catálogo", href: "/catalogo" },
+      { label: "Carrinho", href: "/carrinho" },
+      { label: "Meus Pedidos", href: "/pedidos" },
+    ],
+  },
+  {
+    title: "Conta",
+    items: [
+      { label: "Login", href: "/login" },
+      { label: "Criar Conta", href: "/registro" },
+      { label: "Meu Perfil", href: "/perfil" },
+    ],
+  },
+  {
+    title: "Suporte",
+    items: [
+      { label: "WhatsApp", href: "#" },
+      { label: "Contato", href: "#" },
+    ],
+  },
+  {
+    title: "Legal",
+    items: [
+      { label: "Termos", href: "#" },
+      { label: "Privacidade", href: "#" },
+    ],
+  },
+];
 
 export default function Footer() {
   return (
@@ -13,32 +40,22 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto">
         {/* Grid links */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
-          {Object.entries(links).map(([category, items]) => (
-            <div key={category} className="flex flex-col gap-4">
-              <h4 className="text-white font-bold text-sm uppercase tracking-widest">{category}</h4>
+          {linkGroups.map(({ title, items }) => (
+            <div key={title} className="flex flex-col gap-4">
+              <h4 className="text-white font-bold text-sm uppercase tracking-widest">{title}</h4>
               <nav className="flex flex-col gap-2">
-                {items.map((item) => (
+                {items.map(({ label, href }) => (
                   <Link
-                    key={item}
-                    href="#"
+                    key={label}
+                    href={href}
                     className="text-slate-500 text-sm hover:text-brand-primary transition-colors"
                   >
-                    {item}
+                    {label}
                   </Link>
                 ))}
               </nav>
             </div>
           ))}
-          <div className="flex flex-col gap-4">
-            <h4 className="text-white font-bold text-sm uppercase tracking-widest">Legal</h4>
-            <nav className="flex flex-col gap-2">
-              {["Termos", "Privacidade"].map((item) => (
-                <Link key={item} href="#" className="text-slate-500 text-sm hover:text-brand-primary transition-colors">
-                  {item}
-                </Link>
-              ))}
-            </nav>
-          </div>
         </div>
 
         {/* Bottom */}
@@ -47,7 +64,7 @@ export default function Footer() {
             <SealEnterpriseLogo height={18} />
           </div>
           <p className="text-xs text-slate-600 text-center">
-            © {new Date().getFullYear()} Seal Enterprise Tecnologia Ltda. Todos os direitos reservados.
+            © {new Date().getFullYear()} Seal Store. Todos os direitos reservados.
             <br className="md:hidden" />{" "}
             Feito com orgulho no Brasil.
           </p>
