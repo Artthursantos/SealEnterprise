@@ -5,87 +5,87 @@ import { getProductImageUrl } from "@/lib/product-image";
 const supabase = createClient();
 
 export interface FetchProductsQuery {
-  category?: ProductCategory;
-  search?: string;
-  minPrice?: number;
-  maxPrice?: number;
-  limit?: number;
-  offset?: number;
+    category?: ProductCategory;
+    search?: string;
+    minPrice?: number;
+    maxPrice?: number;
+    limit?: number;
+    offset?: number;
 }
 
 function mapRow(row: Record<string, unknown>): Product {
-  const imageUrl =
-    (row.image_url as string | null) ||
-    getProductImageUrl(row.sku as string);
+    const imageUrl =
+        (row.image_url as string | null) ||
+        getProductImageUrl(row.sku as string);
 
-  return {
-    id: row.id as string,
-    name: row.name as string,
-    sku: row.sku as string,
-    brand: row.brand as string,
-    model: row.model as string,
-    category: row.category as Product["category"],
-    storage: row.storage as string | undefined,
-    color: row.color as string | undefined,
-    condition: row.condition as Product["condition"],
-    price: Number(row.price),
-    stock: Number(row.stock),
-    imageUrl,
-    specs: row.specs as Product["specs"],
-    isActive: row.is_active as boolean,
-    createdAt: row.created_at as string,
-    updatedAt: row.updated_at as string,
-  };
+    return {
+        id: row.id as string,
+        name: row.name as string,
+        sku: row.sku as string,
+        brand: row.brand as string,
+        model: row.model as string,
+        category: row.category as Product["category"],
+        storage: row.storage as string | undefined,
+        color: row.color as string | undefined,
+        condition: row.condition as Product["condition"],
+        price: Number(row.price),
+        stock: Number(row.stock),
+        imageUrl,
+        specs: row.specs as Product["specs"],
+        isActive: row.is_active as boolean,
+        createdAt: row.created_at as string,
+        updatedAt: row.updated_at as string,
+    };
 }
 
 export async function fetchProducts(query: FetchProductsQuery = {}): Promise<{
-  products: Product[];
-  total: number;
+    products: Product[];
+    total: number;
 }> {
-  let q = supabase
-    .from("products")
-    .select("*", { count: "exact" })
-    .eq("is_active", true)
-    .order("updated_at", { ascending: false });
+    let q = supabase
+        .from("products")
+        .select("*", { count: "exact" })
+        .eq("is_active", true)
+        .order("updated_at", { ascending: false });
 
-  if (query.category) q = q.eq("category", query.category);
-  if (query.search) q = q.ilike("name", `%${query.search}%`);
-  if (query.minPrice) q = q.gte("price", query.minPrice);
-  if (query.maxPrice) q = q.lte("price", query.maxPrice);
-  if (query.limit) q = q.limit(query.limit);
-  if (query.offset)
-    q = q.range(query.offset, query.offset + (query.limit ?? 20) - 1);
+    if (query.category) q = q.eq("category", query.category);
+    if (query.search) q = q.ilike("name", `%${query.search}%`);
+    if (query.minPrice) q = q.gte("price", query.minPrice);
+    if (query.maxPrice) q = q.lte("price", query.maxPrice);
+    if (query.limit) q = q.limit(query.limit);
+    if (query.offset)
+        q = q.range(query.offset, query.offset + (query.limit ?? 20) - 1);
 
-  const { data, error, count } = await q;
-  if (error) throw new Error(error.message);
+    const { data, error, count } = await q;
+    if (error) throw new Error(error.message);
 
-  return {
-    products: (data ?? []).map(mapRow),
-    total: count ?? 0,
-  };
+    return {
+        products: (data ?? []).map(mapRow),
+        total: count ?? 0,
+    };
 }
 
 export async function fetchProductById(id: string): Promise<Product | null> {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("id", id)
-    .eq("is_active", true)
-    .single();
+    const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("id", id)
+        .eq("is_active", true)
+        .single();
 
-  if (error) return null;
-  return mapRow(data);
+    if (error) return null;
+    return mapRow(data);
 }
 
 export async function fetchFeaturedProducts(limit = 6): Promise<Product[]> {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_active", true)
-    .gt("stock", 0)
-    .order("updated_at", { ascending: false })
-    .limit(limit);
+    const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .gt("stock", 0)
+        .order("updated_at", { ascending: false })
+        .limit(limit);
 
-  if (error) throw new Error(error.message);
-  return (data ?? []).map(mapRow);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map(mapRow);
 }

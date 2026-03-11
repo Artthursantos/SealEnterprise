@@ -3,80 +3,80 @@ import { createClient } from "@/lib/supabase/client";
 const supabase = createClient();
 
 export interface CartItem {
-  id: string;
-  productId: string;
-  quantity: number;
-  product: {
     id: string;
-    name: string;
-    sku: string;
-    price: number;
-    imageUrl: string | null;
-    stock: number;
-  };
+    productId: string;
+    quantity: number;
+    product: {
+        id: string;
+        name: string;
+        sku: string;
+        price: number;
+        imageUrl: string | null;
+        stock: number;
+    };
 }
 
 export async function fetchCart(): Promise<CartItem[]> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return [];
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return [];
 
-  const { data, error } = await supabase
-    .from("cart_items")
-    .select("id, product_id, quantity, products(id, name, sku, price, image_url, stock)")
-    .eq("profile_id", user.id)
-    .order("created_at", { ascending: true });
+    const { data, error } = await supabase
+        .from("cart_items")
+        .select("id, product_id, quantity, products(id, name, sku, price, image_url, stock)")
+        .eq("profile_id", user.id)
+        .order("created_at", { ascending: true });
 
-  if (error) throw new Error(error.message);
+    if (error) throw new Error(error.message);
 
-  return (data ?? []).map((row) => {
-    const p = row.products as Record<string, unknown>;
-    return {
-      id: row.id as string,
-      productId: row.product_id as string,
-      quantity: row.quantity as number,
-      product: {
-        id: p.id as string,
-        name: p.name as string,
-        sku: p.sku as string,
-        price: Number(p.price),
-        imageUrl: (p.image_url as string | null),
-        stock: Number(p.stock),
-      },
-    };
-  });
+    return (data ?? []).map((row) => {
+        const p = row.products as Record<string, unknown>;
+        return {
+            id: row.id as string,
+            productId: row.product_id as string,
+            quantity: row.quantity as number,
+            product: {
+                id: p.id as string,
+                name: p.name as string,
+                sku: p.sku as string,
+                price: Number(p.price),
+                imageUrl: (p.image_url as string | null),
+                stock: Number(p.stock),
+            },
+        };
+    });
 }
 
 export async function addCartItem(productId: string, quantity: number): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error("Não autenticado");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("Não autenticado");
 
-  const { error } = await supabase.from("cart_items").upsert(
-    { profile_id: user.id, product_id: productId, quantity },
-    { onConflict: "profile_id,product_id" }
-  );
-  if (error) throw new Error(error.message);
+    const { error } = await supabase.from("cart_items").upsert(
+        { profile_id: user.id, product_id: productId, quantity },
+        { onConflict: "profile_id,product_id" }
+    );
+    if (error) throw new Error(error.message);
 }
 
 export async function updateCartItem(cartItemId: string, quantity: number): Promise<void> {
-  if (quantity <= 0) {
-    await removeCartItem(cartItemId);
-    return;
-  }
-  const { error } = await supabase
-    .from("cart_items")
-    .update({ quantity })
-    .eq("id", cartItemId);
-  if (error) throw new Error(error.message);
+    if (quantity <= 0) {
+        await removeCartItem(cartItemId);
+        return;
+    }
+    const { error } = await supabase
+        .from("cart_items")
+        .update({ quantity })
+        .eq("id", cartItemId);
+    if (error) throw new Error(error.message);
 }
 
 export async function removeCartItem(cartItemId: string): Promise<void> {
-  const { error } = await supabase.from("cart_items").delete().eq("id", cartItemId);
-  if (error) throw new Error(error.message);
+    const { error } = await supabase.from("cart_items").delete().eq("id", cartItemId);
+    if (error) throw new Error(error.message);
 }
 
 export async function clearCart(): Promise<void> {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return;
-  const { error } = await supabase.from("cart_items").delete().eq("profile_id", user.id);
-  if (error) throw new Error(error.message);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+    const { error } = await supabase.from("cart_items").delete().eq("profile_id", user.id);
+    if (error) throw new Error(error.message);
 }
