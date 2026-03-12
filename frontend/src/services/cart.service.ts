@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
+import { getProductImageUrl } from "@/lib/product-image";
 
 const supabase = createClient();
 
@@ -39,7 +40,7 @@ export async function fetchCart(): Promise<CartItem[]> {
                 name: p.name as string,
                 sku: p.sku as string,
                 price: Number(p.price),
-                imageUrl: (p.image_url as string | null),
+                imageUrl: (p.image_url as string | null) || getProductImageUrl(p.sku as string),
                 stock: Number(p.stock),
             },
         };
