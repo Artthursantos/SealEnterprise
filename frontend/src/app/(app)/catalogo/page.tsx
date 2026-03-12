@@ -6,6 +6,7 @@ import ProductCard from "@/components/catalog/ProductCard";
 import FilterBottomSheet, {
     InlineFilterBar,
     type FilterState,
+    matchesModelFilter,
 } from "@/components/catalog/FilterBottomSheet";
 import ProductDetailSheet from "@/components/catalog/ProductDetailSheet";
 import { fetchProducts } from "@/services/products.service";
@@ -56,7 +57,7 @@ export default function CatalogoPage() {
     const filtered = useMemo(() => {
         return products.filter((p) => {
             if (filters.brands.length && !filters.brands.includes(p.brand)) return false;
-            if (filters.models.length && !filters.models.includes(p.model)) return false;
+            if (!matchesModelFilter(p.model, filters.models)) return false;
             if (filters.storages.length && !filters.storages.includes(p.storage ?? "")) return false;
             return true;
         });
