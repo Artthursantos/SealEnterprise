@@ -8,9 +8,9 @@ const trustItems = [
 ];
 
 const mockProducts = [
-  { name: "iPhone 15 Pro", storage: "256GB", color: "Titânio Natural", price: "R$ 7.299" },
-  { name: "Samsung S24 Ultra", storage: "512GB", color: "Preto", price: "R$ 6.499" },
-  { name: "iPhone 14", storage: "128GB", color: "Meia-noite", price: "R$ 4.299" },
+  { name: "iPhone 15 Pro", storage: "256GB", color: "Titânio Natural", price: "R$ 7.299", image: "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-1inch-naturaltitanium?wid=400&hei=400&fmt=png-alpha" },
+  { name: "iPhone 16 Pro Max", storage: "512GB", color: "Titânio Preto", price: "R$ 10.999", image: "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-deserttitanium?wid=400&hei=400&fmt=png-alpha" },
+  { name: "iPhone 14", storage: "128GB", color: "Meia-noite", price: "R$ 4.299", image: "https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-14-finish-select-202209-6-1inch-midnight?wid=400&hei=400&fmt=png-alpha" },
 ];
 
 export default function HeroSection() {
@@ -76,8 +76,9 @@ export default function HeroSection() {
                   key={i}
                   className="rounded-xl border border-slate-100 dark:border-slate-800 p-4 bg-slate-50/50 dark:bg-slate-800/30 flex flex-col gap-3"
                 >
-                  <div className="aspect-square w-full bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center text-slate-400 text-sm font-medium">
-                    📱
+                  <div className="aspect-square w-full bg-slate-100 dark:bg-slate-700 rounded-xl flex items-center justify-center overflow-hidden p-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={p.image} alt={p.name} className="w-full h-full object-contain" />
                   </div>
                   <div>
                     <p className="font-bold text-slate-900 dark:text-white text-sm">{p.name}</p>
