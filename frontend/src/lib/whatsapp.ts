@@ -12,6 +12,12 @@ export function buildWhatsAppUrl({
         style: "currency",
         currency: "BRL",
     });
-    const mensagem = `Olá! Tenho interesse em: *${produto}* (${quantidade}x) pelo valor de *${total}*. Podemos fechar negócio?`;
+    const mensagem = [
+        `Olá! Gostaria de finalizar meu pedido:`,
+        ``,
+        `▪ ${produto} x${quantidade} — ${total}`,
+        ``,
+        `*Total: ${total}*`,
+    ].join("\n");
     return `https://wa.me/${phone}?text=${encodeURIComponent(mensagem)}`;
 }
