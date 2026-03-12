@@ -79,7 +79,7 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
         <div className="flex-1 overflow-y-auto pb-48 no-scrollbar">
           {/* Image */}
           <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 px-4 py-4">
-            <div className="min-w-[85%] snap-center aspect-square rounded-xl bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center p-6">
+            <div className="min-w-[85%] snap-center aspect-square rounded-xl bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center p-6">
               {p.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.imageUrl} alt={p.name} className="w-full h-full object-contain" />

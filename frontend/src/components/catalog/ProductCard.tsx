@@ -30,7 +30,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => e.key === "Enter" && onClick?.()}
-      className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-100 dark:border-slate-800 cursor-pointer active:scale-[0.99] transition-transform"
+      className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-100 dark:border-slate-800 cursor-pointer active:scale-[0.99] transition-transform flex flex-col h-full"
     >
       {/* Image */}
       <div className="relative aspect-square w-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center p-8">
@@ -56,9 +56,9 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       </div>
 
       {/* Info */}
-      <div className="p-4">
+      <div className="p-4 flex flex-col flex-1">
         <div className="flex justify-between items-start mb-1">
-          <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight flex-1 pr-2">
+          <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight flex-1 pr-2 line-clamp-2">
             {product.model}
           </h3>
           <span className="text-brand-primary font-bold text-lg leading-tight whitespace-nowrap">
@@ -70,7 +70,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
           {product.condition === "novo" ? "Novo Lacrado" : product.condition === "seminovo" ? "Seminovo" : "Recondicionado"}
         </p>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 mt-auto">
           <button
             onClick={handleAddToCart}
             className="flex-1 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95"
