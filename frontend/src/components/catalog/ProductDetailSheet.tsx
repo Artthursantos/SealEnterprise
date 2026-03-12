@@ -171,14 +171,6 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             <WhatsAppIcon />
             {ordering ? "Gerando pedido..." : "Fechar Pedido via WhatsApp"}
           </button>
-          <WhatsAppButton
-            variant="full"
-            size="md"
-            produto={p.model}
-            preco={p.price}
-            quantidade={qty}
-            label="Fechar Pedido via WhatsApp"
-          />
           <button
             onClick={handleAddToCart}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary/10 text-brand-primary py-3 font-bold text-sm hover:bg-brand-primary/20 transition-all active:scale-[0.98]"
