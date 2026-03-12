@@ -57,14 +57,14 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       onKeyDown={(e) => e.key === "Enter" && onClick?.()}
       className="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm border border-slate-100 dark:border-slate-800 cursor-pointer active:scale-[0.99] transition-transform flex flex-col h-full"
     >
-      {/* Image */}
-      <div className="relative aspect-square w-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center p-8">
+      {/* Image — stretches to fill remaining space */}
+      <div className="relative flex-1 min-h-0 w-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center p-6">
         {product.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={product.imageUrl}
             alt={product.name}
-            className="h-full w-full object-contain mix-blend-multiply dark:mix-blend-normal"
+            className="max-h-full max-w-full object-contain mix-blend-multiply dark:mix-blend-normal"
           />
         ) : (
           <div className="w-full h-full bg-slate-200 dark:bg-slate-700 rounded-xl" />
@@ -80,25 +80,25 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         </div>
       </div>
 
-      {/* Info */}
-      <div className="p-4 flex flex-col flex-1">
-        <div className="flex justify-between items-start mb-1 min-h-[2.5rem]">
-          <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight flex-1 pr-2 line-clamp-2">
+      {/* Info + Buttons — fixed height block at bottom */}
+      <div className="p-3 flex-shrink-0 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex justify-between items-start mb-0.5">
+          <h3 className="text-slate-900 dark:text-slate-100 text-sm font-bold leading-tight flex-1 pr-2 line-clamp-1">
             {product.model}
           </h3>
-          <span className="text-brand-primary font-bold text-lg leading-tight whitespace-nowrap">
+          <span className="text-brand-primary font-bold text-sm leading-tight whitespace-nowrap">
             {product.price > 0 ? formatBRL(product.price) : "—"}
           </span>
         </div>
-        <p className="text-slate-500 dark:text-slate-400 text-xs mb-4 line-clamp-1">
+        <p className="text-slate-500 dark:text-slate-400 text-[11px] mb-2.5 line-clamp-1">
           {product.storage} • {product.color} •{" "}
           {product.condition === "novo" ? "Novo Lacrado" : product.condition === "seminovo" ? "Seminovo" : "Recondicionado"}
         </p>
 
-        <div className="flex gap-2 mt-auto">
+        <div className="flex gap-2">
           <button
             onClick={handleAddToCart}
-            className="flex-1 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95"
+            className="flex-1 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95"
           >
             <ShoppingCart className="w-4 h-4" />
             <span className="text-sm">Adicionar</span>
