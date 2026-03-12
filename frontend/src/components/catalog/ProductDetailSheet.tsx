@@ -46,9 +46,9 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
   }
 
   const specs = [
-    { Icon: BatteryCharging, label: "Bateria", value: p.specs.battery },
-    { Icon: Monitor, label: "Tela", value: p.specs.screen },
-    { Icon: Camera, label: "Câmera", value: p.specs.camera },
+    { Icon: BatteryCharging, label: "Bateria", value: p.specs?.battery },
+    { Icon: Monitor, label: "Tela", value: p.specs?.screen },
+    { Icon: Camera, label: "Câmera", value: p.specs?.camera },
   ].filter((s) => s.value);
 
   return (
