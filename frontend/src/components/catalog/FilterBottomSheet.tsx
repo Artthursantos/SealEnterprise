@@ -6,12 +6,41 @@ import { useState } from "react";
 
 /* ── Data ────────────────────────────────────────────────────────────────── */
 
-const BRAND_SUBFILERS: Record<string, string[]> = {
-  Apple: ["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro Max", "iPhone 15 Pro", "iPhone 15", "iPhone 14", "MacBook Air M3 13\"", "MacBook Air M3 15\""],
-  Samsung: ["Galaxy S24 Ultra", "Galaxy S24+", "Galaxy S24", "Galaxy S23 Ultra"],
+interface ProductLine {
+  key: string;
+  label: string;
+}
+
+const BRAND_LINES: Record<string, ProductLine[]> = {
+  Apple: [
+    { key: "iphone", label: "iPhones" },
+    { key: "macbook", label: "MacBook" },
+    { key: "watch", label: "Watch" },
+    { key: "airpods", label: "AirPods" },
+  ],
+  Samsung: [
+    { key: "galaxy", label: "Galaxy S" },
+    { key: "fold", label: "Fold" },
+    { key: "flip", label: "Flip" },
+  ],
 };
 
-const BRANDS = Object.keys(BRAND_SUBFILERS);
+const LINE_MATCHERS: Record<string, (model: string) => boolean> = {
+  iphone: (m) => /^iphone/i.test(m),
+  macbook: (m) => /^macbook/i.test(m),
+  watch: (m) => /watch/i.test(m),
+  airpods: (m) => /airpods/i.test(m),
+  galaxy: (m) => /^galaxy s/i.test(m),
+  fold: (m) => /fold/i.test(m),
+  flip: (m) => /flip/i.test(m),
+};
+
+export function matchesModelFilter(model: string, selectedLines: string[]): boolean {
+  if (selectedLines.length === 0) return true;
+  return selectedLines.some((key) => LINE_MATCHERS[key]?.(model) ?? false);
+}
+
+const BRANDS = Object.keys(BRAND_LINES);
 const STORAGES = ["64GB", "128GB", "256GB", "512GB", "1TB"];
 
 const PRICE_RANGES = [
@@ -51,11 +80,11 @@ export function InlineFilterBar({
     setExpandedSection((cur) => (cur === section ? null : section));
   }
 
-  // Available models based on selected brands
-  const availableModels =
+  // Available product lines based on selected brands
+  const availableLines =
     filters.brands.length > 0
-      ? filters.brands.flatMap((b) => BRAND_SUBFILERS[b] ?? [])
-      : BRANDS.flatMap((b) => BRAND_SUBFILERS[b] ?? []);
+      ? filters.brands.flatMap((b) => BRAND_LINES[b] ?? [])
+      : BRANDS.flatMap((b) => BRAND_LINES[b] ?? []);
 
   const hasActiveFilters =
     filters.brands.length > 0 ||
@@ -76,9 +105,12 @@ export function InlineFilterBar({
               key={brand}
               onClick={() => {
                 const newBrands = toggle(filters.brands, brand);
-                // Clear models that no longer belong to selected brands
+                // Clear lines that no longer belong to selected brands
+                const validLineKeys = newBrands.length > 0
+                  ? newBrands.flatMap((b) => (BRAND_LINES[b] ?? []).map((l) => l.key))
+                  : [];
                 const validModels = newBrands.length > 0
-                  ? filters.models.filter((m) => newBrands.some((b) => (BRAND_SUBFILERS[b] ?? []).includes(m)))
+                  ? filters.models.filter((m) => validLineKeys.includes(m))
                   : filters.models;
                 onApply({ ...filters, brands: newBrands, models: validModels });
                 if (!active) setExpandedSection("modelo");
@@ -140,12 +172,12 @@ export function InlineFilterBar({
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
             {expandedSection === "modelo" && (
               <div className="flex flex-wrap gap-2">
-                {availableModels.map((model) => {
-                  const active = filters.models.includes(model);
+                {availableLines.map((line) => {
+                  const active = filters.models.includes(line.key);
                   return (
                     <button
-                      key={model}
-                      onClick={() => onApply({ ...filters, models: toggle(filters.models, model) })}
+                      key={line.key}
+                      onClick={() => onApply({ ...filters, models: toggle(filters.models, line.key) })}
                       className={cn(
                         "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
                         active
@@ -153,7 +185,7 @@ export function InlineFilterBar({
                           : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                       )}
                     >
-                      {model}
+                      {line.label}
                     </button>
                   );
                 })}
@@ -235,10 +267,10 @@ export default function FilterBottomSheet({
 }: FilterBottomSheetProps) {
   if (!open) return null;
 
-  const availableModels =
+  const availableLines =
     filters.brands.length > 0
-      ? filters.brands.flatMap((b) => BRAND_SUBFILERS[b] ?? [])
-      : BRANDS.flatMap((b) => BRAND_SUBFILERS[b] ?? []);
+      ? filters.brands.flatMap((b) => BRAND_LINES[b] ?? [])
+      : BRANDS.flatMap((b) => BRAND_LINES[b] ?? []);
 
   function reset() {
     onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 });
@@ -275,8 +307,11 @@ export default function FilterBottomSheet({
                     key={brand}
                     onClick={() => {
                       const newBrands = toggle(filters.brands, brand);
+                      const validLineKeys = newBrands.length > 0
+                        ? newBrands.flatMap((b) => (BRAND_LINES[b] ?? []).map((l) => l.key))
+                        : [];
                       const validModels = newBrands.length > 0
-                        ? filters.models.filter((m) => newBrands.some((b) => (BRAND_SUBFILERS[b] ?? []).includes(m)))
+                        ? filters.models.filter((m) => validLineKeys.includes(m))
                         : filters.models;
                       onApply({ ...filters, brands: newBrands, models: validModels });
                     }}
@@ -299,12 +334,12 @@ export default function FilterBottomSheet({
           <section>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Modelo</h3>
             <div className="flex flex-wrap gap-2">
-              {availableModels.map((model) => {
-                const active = filters.models.includes(model);
+              {availableLines.map((line) => {
+                const active = filters.models.includes(line.key);
                 return (
                   <button
-                    key={model}
-                    onClick={() => onApply({ ...filters, models: toggle(filters.models, model) })}
+                    key={line.key}
+                    onClick={() => onApply({ ...filters, models: toggle(filters.models, line.key) })}
                     className={cn(
                       "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
                       active
@@ -312,7 +347,7 @@ export default function FilterBottomSheet({
                         : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                     )}
                   >
-                    {model}
+                    {line.label}
                   </button>
                 );
               })}
@@ -398,10 +433,10 @@ export function FilterSidebar({
   filters: FilterState;
   onApply: (f: FilterState) => void;
 }) {
-  const availableModels =
+  const availableLines =
     filters.brands.length > 0
-      ? filters.brands.flatMap((b) => BRAND_SUBFILERS[b] ?? [])
-      : BRANDS.flatMap((b) => BRAND_SUBFILERS[b] ?? []);
+      ? filters.brands.flatMap((b) => BRAND_LINES[b] ?? [])
+      : BRANDS.flatMap((b) => BRAND_LINES[b] ?? []);
 
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900">
@@ -429,8 +464,11 @@ export function FilterSidebar({
                   key={brand}
                   onClick={() => {
                     const newBrands = toggle(filters.brands, brand);
+                    const validLineKeys = newBrands.length > 0
+                      ? newBrands.flatMap((b) => (BRAND_LINES[b] ?? []).map((l) => l.key))
+                      : [];
                     const validModels = newBrands.length > 0
-                      ? filters.models.filter((m) => newBrands.some((b) => (BRAND_SUBFILERS[b] ?? []).includes(m)))
+                      ? filters.models.filter((m) => validLineKeys.includes(m))
                       : filters.models;
                     onApply({ ...filters, brands: newBrands, models: validModels });
                   }}
@@ -453,12 +491,12 @@ export function FilterSidebar({
         <section>
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Modelo</h3>
           <div className="flex flex-wrap gap-2">
-            {availableModels.map((model) => {
-              const active = filters.models.includes(model);
+            {availableLines.map((line) => {
+              const active = filters.models.includes(line.key);
               return (
                 <button
-                  key={model}
-                  onClick={() => onApply({ ...filters, models: toggle(filters.models, model) })}
+                  key={line.key}
+                  onClick={() => onApply({ ...filters, models: toggle(filters.models, line.key) })}
                   className={cn(
                     "px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all",
                     active
@@ -466,7 +504,7 @@ export function FilterSidebar({
                       : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
                   )}
                 >
-                  {model}
+                  {line.label}
                 </button>
               );
             })}
