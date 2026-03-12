@@ -1,19 +1,28 @@
 "use client";
 
-import { X, Check } from "lucide-react";
+import { X, Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
+/* ── Data ────────────────────────────────────────────────────────────────── */
 
-const BRANDS = ["Apple", "Samsung", "Google"];
-const MODELS = [
-  "iPhone 15 Pro Max",
-  "iPhone 15 Pro",
-  "iPhone 15",
-  "iPhone 14 Pro",
-  "iPhone 14",
-  "iPhone 13",
-];
+const BRAND_SUBFILERS: Record<string, string[]> = {
+  Apple: ["iPhone 16 Pro Max", "iPhone 16 Pro", "iPhone 16", "iPhone 15 Pro Max", "iPhone 15 Pro", "iPhone 15", "iPhone 14", "MacBook Air M3 13\"", "MacBook Air M3 15\""],
+  Samsung: ["Galaxy S24 Ultra", "Galaxy S24+", "Galaxy S24", "Galaxy S23 Ultra"],
+};
+
+const BRANDS = Object.keys(BRAND_SUBFILERS);
 const STORAGES = ["64GB", "128GB", "256GB", "512GB", "1TB"];
+
+const PRICE_RANGES = [
+  { label: "Até R$ 3.000", min: 0, max: 3000 },
+  { label: "R$ 3.000 – R$ 5.000", min: 3000, max: 5000 },
+  { label: "R$ 5.000 – R$ 8.000", min: 5000, max: 8000 },
+  { label: "R$ 8.000 – R$ 10.000", min: 8000, max: 10000 },
+  { label: "Acima de R$ 10.000", min: 10000, max: 99999 },
+];
+
+/* ── Types ───────────────────────────────────────────────────────────────── */
 
 export interface FilterState {
   brands: string[];
@@ -23,16 +32,198 @@ export interface FilterState {
   priceMax: number;
 }
 
+function toggle<T>(arr: T[], item: T): T[] {
+  return arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item];
+}
+
+/* ── Inline Filter Bar (replaces CategoryPills + filter sidebar) ─────── */
+
+export function InlineFilterBar({
+  filters,
+  onApply,
+}: {
+  filters: FilterState;
+  onApply: (f: FilterState) => void;
+}) {
+  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+
+  function toggleSection(section: string) {
+    setExpandedSection((cur) => (cur === section ? null : section));
+  }
+
+  // Available models based on selected brands
+  const availableModels =
+    filters.brands.length > 0
+      ? filters.brands.flatMap((b) => BRAND_SUBFILERS[b] ?? [])
+      : BRANDS.flatMap((b) => BRAND_SUBFILERS[b] ?? []);
+
+  const hasActiveFilters =
+    filters.brands.length > 0 ||
+    filters.models.length > 0 ||
+    filters.storages.length > 0 ||
+    filters.priceMin > 0 ||
+    filters.priceMax < 99999;
+
+  return (
+    <div className="space-y-0">
+      {/* Primary filter row */}
+      <div className="flex gap-2 px-4 pb-2 overflow-x-auto no-scrollbar">
+        {/* Brand pills */}
+        {BRANDS.map((brand) => {
+          const active = filters.brands.includes(brand);
+          return (
+            <button
+              key={brand}
+              onClick={() => {
+                const newBrands = toggle(filters.brands, brand);
+                // Clear models that no longer belong to selected brands
+                const validModels = newBrands.length > 0
+                  ? filters.models.filter((m) => newBrands.some((b) => (BRAND_SUBFILERS[b] ?? []).includes(m)))
+                  : filters.models;
+                onApply({ ...filters, brands: newBrands, models: validModels });
+                if (!active) setExpandedSection("modelo");
+              }}
+              className={cn(
+                "whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-semibold transition-all flex-shrink-0",
+                active
+                  ? "bg-brand-primary text-white"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700"
+              )}
+            >
+              {brand}
+            </button>
+          );
+        })}
+
+        <div className="w-px bg-slate-200 dark:bg-slate-700 flex-shrink-0 my-0.5" />
+
+        {/* Dropdown toggles */}
+        {[
+          { key: "modelo", label: "Modelo", count: filters.models.length },
+          { key: "storage", label: "Capacidade", count: filters.storages.length },
+          { key: "preco", label: "Preço", count: (filters.priceMin > 0 || filters.priceMax < 99999) ? 1 : 0 },
+        ].map(({ key, label, count }) => (
+          <button
+            key={key}
+            onClick={() => toggleSection(key)}
+            className={cn(
+              "whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium transition-all flex-shrink-0 flex items-center gap-1",
+              expandedSection === key
+                ? "bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white"
+                : count > 0
+                  ? "bg-brand-primary/10 text-brand-primary"
+                  : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+            )}
+          >
+            {label}
+            {count > 0 && <span className="text-xs font-bold">({count})</span>}
+            <ChevronDown className={cn("w-3 h-3 transition-transform", expandedSection === key && "rotate-180")} />
+          </button>
+        ))}
+
+        {hasActiveFilters && (
+          <button
+            onClick={() => {
+              onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 });
+              setExpandedSection(null);
+            }}
+            className="whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium text-red-500 bg-red-50 dark:bg-red-950/30 flex-shrink-0"
+          >
+            Limpar
+          </button>
+        )}
+      </div>
+
+      {/* Secondary filter panel (expandable) */}
+      {expandedSection && (
+        <div className="px-4 pb-3 pt-1">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            {expandedSection === "modelo" && (
+              <div className="flex flex-wrap gap-2">
+                {availableModels.map((model) => {
+                  const active = filters.models.includes(model);
+                  return (
+                    <button
+                      key={model}
+                      onClick={() => onApply({ ...filters, models: toggle(filters.models, model) })}
+                      className={cn(
+                        "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                        active
+                          ? "border-brand-primary bg-brand-primary text-white"
+                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      )}
+                    >
+                      {model}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {expandedSection === "storage" && (
+              <div className="flex flex-wrap gap-2">
+                {STORAGES.map((s) => {
+                  const active = filters.storages.includes(s);
+                  return (
+                    <button
+                      key={s}
+                      onClick={() => onApply({ ...filters, storages: toggle(filters.storages, s) })}
+                      className={cn(
+                        "px-4 py-2 rounded-full text-xs font-bold transition-all border",
+                        active
+                          ? "border-brand-primary bg-brand-primary text-white"
+                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      )}
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {expandedSection === "preco" && (
+              <div className="flex flex-wrap gap-2">
+                {PRICE_RANGES.map((range) => {
+                  const active = filters.priceMin === range.min && filters.priceMax === range.max;
+                  return (
+                    <button
+                      key={range.label}
+                      onClick={() => {
+                        if (active) {
+                          onApply({ ...filters, priceMin: 0, priceMax: 99999 });
+                        } else {
+                          onApply({ ...filters, priceMin: range.min, priceMax: range.max });
+                        }
+                      }}
+                      className={cn(
+                        "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                        active
+                          ? "border-brand-primary bg-brand-primary text-white"
+                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      )}
+                    >
+                      {range.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Mobile Bottom Sheet (for "all filters" view) ────────────────────── */
+
 interface FilterBottomSheetProps {
   open: boolean;
   onClose: () => void;
   filters: FilterState;
   onApply: (f: FilterState) => void;
   resultCount: number;
-}
-
-function toggle<T>(arr: T[], item: T): T[] {
-  return arr.includes(item) ? arr.filter((x) => x !== item) : [...arr, item];
 }
 
 export default function FilterBottomSheet({
@@ -44,23 +235,24 @@ export default function FilterBottomSheet({
 }: FilterBottomSheetProps) {
   if (!open) return null;
 
+  const availableModels =
+    filters.brands.length > 0
+      ? filters.brands.flatMap((b) => BRAND_SUBFILERS[b] ?? [])
+      : BRANDS.flatMap((b) => BRAND_SUBFILERS[b] ?? []);
+
   function reset() {
     onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 });
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end">
-      {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
-      {/* Sheet */}
       <div className="relative w-full max-w-md mx-auto bg-white dark:bg-slate-900 rounded-t-3xl overflow-hidden flex flex-col max-h-[90dvh]">
-        {/* Handle */}
         <div className="flex h-5 w-full items-center justify-center pt-2">
           <div className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-700" />
         </div>
 
-        {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
           <button onClick={onClose} className="p-1">
             <X className="w-5 h-5 text-slate-600 dark:text-slate-400" />
@@ -71,8 +263,7 @@ export default function FilterBottomSheet({
           </button>
         </div>
 
-        {/* Scrollable content */}
-        <div className="flex-1 overflow-y-auto px-4 pb-32 pt-4 no-scrollbar space-y-8">
+        <div className="flex-1 overflow-y-auto px-4 pb-32 pt-4 no-scrollbar space-y-6">
           {/* Marca */}
           <section>
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Marca</h3>
@@ -82,7 +273,13 @@ export default function FilterBottomSheet({
                 return (
                   <button
                     key={brand}
-                    onClick={() => onApply({ ...filters, brands: toggle(filters.brands, brand) })}
+                    onClick={() => {
+                      const newBrands = toggle(filters.brands, brand);
+                      const validModels = newBrands.length > 0
+                        ? filters.models.filter((m) => newBrands.some((b) => (BRAND_SUBFILERS[b] ?? []).includes(m)))
+                        : filters.models;
+                      onApply({ ...filters, brands: newBrands, models: validModels });
+                    }}
                     className={cn(
                       "flex h-10 items-center gap-1.5 rounded-full border px-5 text-sm font-bold transition-all",
                       active
@@ -100,9 +297,9 @@ export default function FilterBottomSheet({
 
           {/* Modelo */}
           <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Modelo iPhone</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Modelo</h3>
             <div className="flex flex-wrap gap-2">
-              {MODELS.map((model) => {
+              {availableModels.map((model) => {
                 const active = filters.models.includes(model);
                 return (
                   <button
@@ -148,10 +345,37 @@ export default function FilterBottomSheet({
             </div>
           </section>
 
-
+          {/* Faixa de preço */}
+          <section>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Faixa de preço</h3>
+            <div className="flex flex-wrap gap-2">
+              {PRICE_RANGES.map((range) => {
+                const active = filters.priceMin === range.min && filters.priceMax === range.max;
+                return (
+                  <button
+                    key={range.label}
+                    onClick={() => {
+                      if (active) {
+                        onApply({ ...filters, priceMin: 0, priceMax: 99999 });
+                      } else {
+                        onApply({ ...filters, priceMin: range.min, priceMax: range.max });
+                      }
+                    }}
+                    className={cn(
+                      "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
+                      active
+                        ? "border-brand-primary bg-brand-primary text-white"
+                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                    )}
+                  >
+                    {range.label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         </div>
 
-        {/* CTA */}
         <div className="absolute bottom-0 inset-x-0 p-4 pb-8 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800">
           <button
             onClick={onClose}
@@ -165,7 +389,8 @@ export default function FilterBottomSheet({
   );
 }
 
-// ─── Desktop sidebar variant (shared filter UI, no fixed positioning) ─────────
+/* ── Desktop Sidebar (kept for export compatibility) ─────────────────── */
+
 export function FilterSidebar({
   filters,
   onApply,
@@ -173,9 +398,13 @@ export function FilterSidebar({
   filters: FilterState;
   onApply: (f: FilterState) => void;
 }) {
+  const availableModels =
+    filters.brands.length > 0
+      ? filters.brands.flatMap((b) => BRAND_SUBFILERS[b] ?? [])
+      : BRANDS.flatMap((b) => BRAND_SUBFILERS[b] ?? []);
+
   return (
     <div className="flex flex-col h-full bg-white dark:bg-slate-900">
-      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
         <h2 className="text-sm font-bold text-slate-900 dark:text-white">Filtros</h2>
         <button
@@ -188,8 +417,7 @@ export function FilterSidebar({
         </button>
       </div>
 
-      {/* Scrollable sections */}
-      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-7 no-scrollbar">
+      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-6 no-scrollbar">
         {/* Marca */}
         <section>
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Marca</h3>
@@ -199,7 +427,13 @@ export function FilterSidebar({
               return (
                 <button
                   key={brand}
-                  onClick={() => onApply({ ...filters, brands: toggle(filters.brands, brand) })}
+                  onClick={() => {
+                    const newBrands = toggle(filters.brands, brand);
+                    const validModels = newBrands.length > 0
+                      ? filters.models.filter((m) => newBrands.some((b) => (BRAND_SUBFILERS[b] ?? []).includes(m)))
+                      : filters.models;
+                    onApply({ ...filters, brands: newBrands, models: validModels });
+                  }}
                   className={cn(
                     "flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-bold transition-all",
                     active
@@ -209,6 +443,30 @@ export function FilterSidebar({
                 >
                   {brand}
                   {active && <Check className="w-3 h-3" strokeWidth={3} />}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Modelo */}
+        <section>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Modelo</h3>
+          <div className="flex flex-wrap gap-2">
+            {availableModels.map((model) => {
+              const active = filters.models.includes(model);
+              return (
+                <button
+                  key={model}
+                  onClick={() => onApply({ ...filters, models: toggle(filters.models, model) })}
+                  className={cn(
+                    "px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all",
+                    active
+                      ? "border-brand-primary bg-brand-primary text-white"
+                      : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                  )}
+                >
+                  {model}
                 </button>
               );
             })}
@@ -241,7 +499,35 @@ export function FilterSidebar({
           </div>
         </section>
 
-
+        {/* Faixa de preço */}
+        <section>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Faixa de preço</h3>
+          <div className="flex flex-wrap gap-2">
+            {PRICE_RANGES.map((range) => {
+              const active = filters.priceMin === range.min && filters.priceMax === range.max;
+              return (
+                <button
+                  key={range.label}
+                  onClick={() => {
+                    if (active) {
+                      onApply({ ...filters, priceMin: 0, priceMax: 99999 });
+                    } else {
+                      onApply({ ...filters, priceMin: range.min, priceMax: range.max });
+                    }
+                  }}
+                  className={cn(
+                    "px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all",
+                    active
+                      ? "border-brand-primary bg-brand-primary text-white"
+                      : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                  )}
+                >
+                  {range.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
       </div>
     </div>
   );

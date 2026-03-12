@@ -2,15 +2,14 @@
 
 import { useState, useMemo, useEffect, useCallback } from "react";
 import SearchBar from "@/components/catalog/SearchBar";
-import CategoryPills from "@/components/catalog/CategoryPills";
 import ProductCard from "@/components/catalog/ProductCard";
 import FilterBottomSheet, {
-    FilterSidebar,
+    InlineFilterBar,
     type FilterState,
 } from "@/components/catalog/FilterBottomSheet";
 import ProductDetailSheet from "@/components/catalog/ProductDetailSheet";
 import { fetchProducts } from "@/services/products.service";
-import type { Product, ProductCategory } from "@/types/product";
+import type { Product } from "@/types/product";
 
 const DEFAULT_FILTERS: FilterState = {
     brands: [],
@@ -22,7 +21,6 @@ const DEFAULT_FILTERS: FilterState = {
 
 export default function CatalogoPage() {
     const [search, setSearch] = useState("");
-    const [category, setCategory] = useState<ProductCategory | "all">("all");
     const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
     const [filterOpen, setFilterOpen] = useState(false);
     const [selected, setSelected] = useState<Product | null>(null);
@@ -36,7 +34,6 @@ export default function CatalogoPage() {
         setError(null);
         try {
             const res = await fetchProducts({
-                category: category !== "all" ? category : undefined,
                 search: search || undefined,
                 minPrice: filters.priceMin > 0 ? filters.priceMin : undefined,
                 maxPrice: filters.priceMax < 99999 ? filters.priceMax : undefined,
@@ -48,7 +45,7 @@ export default function CatalogoPage() {
         } finally {
             setLoading(false);
         }
-    }, [category, search, filters.priceMin, filters.priceMax]);
+    }, [search, filters.priceMin, filters.priceMax]);
 
     useEffect(() => {
         const timer = setTimeout(loadProducts, search ? 400 : 0);
@@ -81,67 +78,55 @@ export default function CatalogoPage() {
                     onFilterClick={() => setFilterOpen(true)}
                     filterCount={activeFilterCount}
                 />
-                <CategoryPills active={category} onChange={setCategory} />
+                <InlineFilterBar filters={filters} onApply={(f) => setFilters(f)} />
             </div>
 
-            {/* Desktop: filter sidebar + products | Mobile: products only */}
-            <div className="md:flex md:items-start">
-                {/* Desktop filter sidebar */}
-                <div className="hidden md:block w-72 flex-shrink-0 sticky top-28 h-[calc(100vh-7rem)] overflow-y-auto border-r border-slate-100 dark:border-slate-800">
-                    <FilterSidebar
-                        filters={filters}
-                        onApply={(f) => setFilters(f)}
-                    />
-                </div>
-
-                {/* Product grid */}
-                <main className="px-4 pt-4 pb-6 md:flex-1 md:px-6">
-                    {loading ? (
-                        <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
-                            {Array.from({ length: 6 }).map((_, i) => (
-                                <div
-                                    key={i}
-                                    className="h-52 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse"
-                                />
-                            ))}
-                        </div>
-                    ) : error ? (
-                        <div className="text-center py-20">
-                            <p className="text-red-400 text-sm font-medium">{error}</p>
-                            <button
-                                onClick={loadProducts}
-                                className="mt-3 text-brand-primary text-sm font-semibold"
-                            >
-                                Tentar novamente
-                            </button>
-                        </div>
-                    ) : filtered.length === 0 ? (
-                        <div className="text-center py-20">
-                            <p className="text-slate-400 text-sm font-medium">Nenhum produto encontrado.</p>
-                            <button
-                                onClick={() => {
-                                    setSearch("");
-                                    setCategory("all");
-                                    setFilters(DEFAULT_FILTERS);
-                                }}
-                                className="mt-3 text-brand-primary text-sm font-semibold"
-                            >
-                                Limpar filtros
-                            </button>
-                        </div>
-                    ) : (
-                        <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4">
-                            {filtered.map((product) => (
-                                <ProductCard
-                                    key={product.id}
-                                    product={product}
-                                    onClick={() => setSelected(product)}
-                                />
-                            ))}
-                        </div>
-                    )}
-                </main>
-            </div>
+            {/* Product grid */}
+            <main className="px-4 pt-4 pb-6 max-w-7xl mx-auto">
+                {loading ? (
+                    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {Array.from({ length: 8 }).map((_, i) => (
+                            <div
+                                key={i}
+                                className="h-52 rounded-2xl bg-slate-100 dark:bg-slate-800 animate-pulse"
+                            />
+                        ))}
+                    </div>
+                ) : error ? (
+                    <div className="text-center py-20">
+                        <p className="text-red-400 text-sm font-medium">{error}</p>
+                        <button
+                            onClick={loadProducts}
+                            className="mt-3 text-brand-primary text-sm font-semibold"
+                        >
+                            Tentar novamente
+                        </button>
+                    </div>
+                ) : filtered.length === 0 ? (
+                    <div className="text-center py-20">
+                        <p className="text-slate-400 text-sm font-medium">Nenhum produto encontrado.</p>
+                        <button
+                            onClick={() => {
+                                setSearch("");
+                                setFilters(DEFAULT_FILTERS);
+                            }}
+                            className="mt-3 text-brand-primary text-sm font-semibold"
+                        >
+                            Limpar filtros
+                        </button>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {filtered.map((product) => (
+                            <ProductCard
+                                key={product.id}
+                                product={product}
+                                onClick={() => setSelected(product)}
+                            />
+                        ))}
+                    </div>
+                )}
+            </main>
 
             <FilterBottomSheet
                 open={filterOpen}
