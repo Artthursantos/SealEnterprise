@@ -82,7 +82,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
 
       {/* Info */}
       <div className="p-4 flex flex-col flex-1">
-        <div className="flex justify-between items-start mb-1">
+        <div className="flex justify-between items-start mb-1 min-h-[2.5rem]">
           <h3 className="text-slate-900 dark:text-slate-100 text-base font-bold leading-tight flex-1 pr-2 line-clamp-2">
             {product.model}
           </h3>
@@ -90,7 +90,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
             {product.price > 0 ? formatBRL(product.price) : "—"}
           </span>
         </div>
-        <p className="text-slate-500 dark:text-slate-400 text-xs mb-4">
+        <p className="text-slate-500 dark:text-slate-400 text-xs mb-4 line-clamp-1">
           {product.storage} • {product.color} •{" "}
           {product.condition === "novo" ? "Novo Lacrado" : product.condition === "seminovo" ? "Seminovo" : "Recondicionado"}
         </p>
