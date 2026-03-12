@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // Rotas protegidas — redireciona para /login se não autenticado
-    const protectedPaths = ["/dashboard", "/catalogo", "/carrinho", "/pedidos", "/perfil", "/rivais", "/meus-produtos"];
+    const protectedPaths = ["/dashboard", "/catalogo", "/carrinho", "/pedidos", "/perfil"];
     const isProtected = protectedPaths.some((p) => pathname.startsWith(p));
 
     if (isProtected && !user) {

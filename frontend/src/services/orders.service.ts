@@ -1,52 +1,128 @@
-import { api } from "@/lib/api";
-import { Order } from "@/types/order";
+import { createClient } from "@/lib/supabase/client";
+import type { Order, OrderStatus } from "@/types/order";
+import { clearCart } from "./cart.service";
 
-// ── Types ────────────────────────────────────────────────────────────────────
+const supabase = createClient();
 
-export interface CreateOrderBody {
-    supplierId: string;
-    items: Array<{ supplierProductId: string; quantity: number }>;
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER!;
+
+export interface CreateOrderInput {
+    items: {
+        productId: string;
+        productName: string;
+        quantity: number;
+        unitPrice: number;
+        sku: string;
+    }[];
     notes?: string;
 }
 
-export interface CreateOrderResult {
-    order: Order & { supplierId: string };
-    waUrl: string;
+export async function createOrder(
+    input: CreateOrderInput
+): Promise<{ order: Order; waUrl: string }> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("Não autenticado");
+
+    const totalPrice = input.items.reduce(
+        (sum, i) => sum + i.unitPrice * i.quantity,
+        0
+    );
+
+    const { data: order, error: orderError } = await supabase
+        .from("orders")
+        .insert({ profile_id: user.id, total_price: totalPrice, notes: input.notes ?? null })
+        .select()
+        .single();
+
+    if (orderError) throw new Error(orderError.message);
+
+    const orderItems = input.items.map((i) => ({
+        order_id: order.id,
+        product_id: i.productId,
+        quantity: i.quantity,
+        unit_price: i.unitPrice,
+    }));
+
+    const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
+    if (itemsError) throw new Error(itemsError.message);
+
+    await clearCart();
+
+    const itemLines = input.items
+        .map(
+            (i) =>
+                `▪ ${i.productName} x${i.quantity} — R$ ${(i.unitPrice * i.quantity).toLocaleString("pt-BR", { minimumFractionDigits: 2 })
+                }`
+        )
+        .join("\n");
+
+    const message = [
+        `Olá! Gostaria de finalizar meu pedido:`,
+        ``,
+        itemLines,
+        ``,
+        `*Total: R$ ${totalPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}*`,
+        ``,
+        `Pedido nº ${order.id.slice(0, 8).toUpperCase()}`,
+    ].join("\n");
+
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
+    return {
+        order: {
+            id: order.id,
+            status: order.status as OrderStatus,
+            totalPrice: Number(order.total_price),
+            notes: order.notes ?? undefined,
+            items: input.items.map((i, idx) => ({
+                id: orderItems[idx].order_id,
+                productId: i.productId,
+                productName: i.productName,
+                productSku: i.sku,
+                quantity: i.quantity,
+                unitPrice: i.unitPrice,
+            })),
+            createdAt: order.created_at ?? new Date().toISOString(),
+        },
+        waUrl,
+    };
 }
 
-export interface OrdersListMeta {
-    total: number;
-    page: number;
-    limit: number;
-    hasMore: boolean;
-}
+export async function fetchOrders(status?: OrderStatus): Promise<Order[]> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return [];
 
-// ── API calls ────────────────────────────────────────────────────────────────
+    let q = supabase
+        .from("orders")
+        .select(
+            `id, status, total_price, notes, created_at,
+       order_items(id, product_id, quantity, unit_price, products(name, sku))`
+        )
+        .eq("profile_id", user.id)
+        .order("created_at", { ascending: false });
 
-export async function apiCreateOrder(
-    body: CreateOrderBody
-): Promise<CreateOrderResult> {
-    const res = await api.post<{ success: true; data: CreateOrderResult }>("/orders", body);
-    return res.data.data;
-}
+    if (status) q = q.eq("status", status);
 
-export async function apiFetchOrders(
-    status?: string,
-    page = 1
-): Promise<{ orders: Order[]; meta: OrdersListMeta }> {
-    const params: Record<string, string | number> = { page };
-    if (status && status !== "todos") params.status = status;
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
 
-    const res = await api.get<{
-        success: true;
-        data: Order[];
-        meta: OrdersListMeta;
-    }>("/orders", { params });
-
-    return { orders: res.data.data, meta: res.data.meta };
-}
-
-export async function apiFetchOrderById(id: string): Promise<Order> {
-    const res = await api.get<{ success: true; data: Order }>(`/orders/${id}`);
-    return res.data.data;
+    return (data ?? []).map((row) => ({
+        id: row.id as string,
+        status: row.status as OrderStatus,
+        totalPrice: Number(row.total_price),
+        notes: row.notes ?? undefined,
+        createdAt: row.created_at as string,
+        items: ((row.order_items as unknown[]) ?? []).map((item) => {
+            const it = item as Record<string, unknown>;
+            const product = it.products as Record<string, unknown>;
+            return {
+                id: it.id as string,
+                productId: it.product_id as string,
+                productName: (product?.name as string) ?? "Produto",
+                productSku: (product?.sku as string) ?? "",
+                quantity: Number(it.quantity),
+                unitPrice: Number(it.unit_price),
+            };
+        }),
+    }));
 }

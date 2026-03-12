@@ -42,7 +42,7 @@ export default function MobileHeader({
           </svg>
           <input
             type="text"
-            placeholder="Buscar modelos, marcas ou fornecedores..."
+            placeholder="Buscar modelos, marcas..."
             className="w-full bg-white border-none rounded-2xl py-4 pl-12 pr-4 text-sm shadow-card focus:ring-2 focus:ring-brand-primary/30 transition-all placeholder:text-slate-400 font-medium outline-none"
           />
         </div>

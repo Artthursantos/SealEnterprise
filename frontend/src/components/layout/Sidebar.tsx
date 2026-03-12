@@ -7,8 +7,6 @@ import {
     Store,
     ShoppingCart,
     User,
-    BarChart2,
-    Package,
     ClipboardList,
     LogOut,
 } from "lucide-react";
@@ -17,18 +15,11 @@ import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
 import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
-const compradorItems = [
+const navItems = [
     { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
     { href: "/catalogo", label: "Catálogo", Icon: Store },
     { href: "/pedidos", label: "Pedidos", Icon: ClipboardList },
     { href: "/carrinho", label: "Carrinho", Icon: ShoppingCart },
-    { href: "/perfil", label: "Perfil", Icon: User },
-];
-
-const fornecedorItems = [
-    { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
-    { href: "/rivais", label: "Análise de Rivais", Icon: BarChart2 },
-    { href: "/meus-produtos", label: "Meus Produtos", Icon: Package },
     { href: "/perfil", label: "Perfil", Icon: User },
 ];
 
@@ -38,9 +29,6 @@ export default function Sidebar() {
     const user = useAuthStore((s) => s.user);
     const signOut = useAuthStore((s) => s.signOut);
     const totalItems = useCartStore((s) => s.totalItems);
-
-    const role = user?.role ?? "comprador";
-    const items = role === "fornecedor" ? fornecedorItems : compradorItems;
 
     async function handleSignOut() {
         await signOut();
@@ -56,7 +44,7 @@ export default function Sidebar() {
 
             {/* Nav items */}
             <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-                {items.map(({ href, label, Icon }) => {
+                {navItems.map(({ href, label, Icon }) => {
                     const isActive = pathname.startsWith(href);
                     return (
                         <Link
@@ -117,3 +105,4 @@ export default function Sidebar() {
         </aside>
     );
 }
+

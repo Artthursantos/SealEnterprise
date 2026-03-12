@@ -9,13 +9,13 @@ export default function CtaBannerSection() {
         <div className="absolute -left-4 -bottom-4 size-24 bg-black/5 rounded-full blur-2xl" />
 
         <h2 className="relative text-slate-900 text-2xl md:text-3xl font-black leading-tight">
-          Pronto para escalar seu negócio?
+          Pronto para comprar?
         </h2>
         <p className="relative text-slate-900/70 text-sm md:text-base mt-3 font-medium">
-          Junte-se a centenas de varejistas que já otimizam suas compras diariamente com a Seal Enterprise.
+          Crie sua conta em segundos e acesse o catálogo completo.
         </p>
         <Link
-          href="/dashboard"
+          href="/registro"
           className="relative mt-6 inline-flex h-14 min-w-[240px] items-center justify-center rounded-xl bg-slate-900 px-8 text-white text-lg font-bold shadow-lg transition-transform active:scale-95"
         >
           Criar conta grátis

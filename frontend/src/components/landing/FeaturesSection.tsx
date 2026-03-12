@@ -1,41 +1,35 @@
-import { TrendingUp, Package, Bot, BarChart2, Truck, Shield } from "lucide-react";
+import { RefreshCw, Package, MessageCircle, ShieldCheck, Truck, HeadphonesIcon } from "lucide-react";
 
 const features = [
   {
-    Icon: TrendingUp,
-    title: "Ranking em tempo real",
-    description:
-      "Algoritmo inteligente que organiza fornecedores pelo menor preço e melhor prazo de entrega.",
+    Icon: RefreshCw,
+    title: "Catálogo Atualizado",
+    description: "Produtos e preços atualizados diariamente para você sempre comprar pelo melhor valor.",
   },
   {
     Icon: Package,
-    title: "Estoque ao vivo",
-    description:
-      "Integração direta com o ERP dos distribuidores para garantir que o produto esteja disponível.",
+    title: "Estoque em Tempo Real",
+    description: "Saiba exatamente o que está disponível antes de colocar no carrinho.",
   },
   {
-    Icon: Bot,
-    title: "Pedidos automatizados",
-    description:
-      "Geração automática de ordens de compra e envio sincronizado para múltiplos fornecedores.",
+    Icon: MessageCircle,
+    title: "Pedido via WhatsApp",
+    description: "Finalize a compra de forma rápida e sem burocracia diretamente pelo WhatsApp.",
   },
   {
-    Icon: BarChart2,
-    title: "Inteligência de Mercado",
-    description:
-      "Analise tendências de preços e antecipe-se às flutuações do mercado de atacado.",
+    Icon: ShieldCheck,
+    title: "Produtos Originais",
+    description: "Trabalhamos apenas com produtos 100% originais, lacrados e com garantia.",
   },
   {
     Icon: Truck,
-    title: "Frete Instantâneo",
-    description:
-      "Cálculo de frete em tempo real para todos os fornecedores na sua região.",
+    title: "Entrega Rápida",
+    description: "Enviamos para todo o Brasil com agilidade e rastreamento do pedido.",
   },
   {
-    Icon: Shield,
-    title: "Fornecedores Verificados",
-    description:
-      "Todos os distribuidores passam por processo de homologação e auditoria contínua.",
+    Icon: HeadphonesIcon,
+    title: "Suporte Dedicado",
+    description: "Atendimento personalizado do início ao fim da sua compra.",
   },
 ];
 
@@ -45,10 +39,10 @@ export default function FeaturesSection() {
       <div className="max-w-7xl mx-auto">
         <div className="mb-10">
           <h2 className="text-slate-900 dark:text-slate-100 text-2xl font-bold tracking-tight">
-            Funcionalidades
+            Por que comprar na Seal Store?
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-            Tecnologia de ponta para o seu negócio.
+            Tudo que você precisa para comprar com confiança.
           </p>
         </div>
 

@@ -3,20 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
-import { Eye, EyeOff, ShoppingBag, Store, CheckCircle2 } from "lucide-react";
+import { Eye, EyeOff, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
-type Role = "comprador" | "fornecedor";
-
 export default function RegistroPage() {
     const signUp = useAuthStore((s) => s.signUp);
-
     const [name, setName] = useState("");
     const [company, setCompany] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-    const [role, setRole] = useState<Role>("comprador");
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -30,12 +26,9 @@ export default function RegistroPage() {
             return;
         }
         setLoading(true);
-        const { error: err } = await signUp({ email, password, name, role, company });
+        const { error: err } = await signUp({ email, password, name, company });
         setLoading(false);
-        if (err) {
-            setError(err);
-            return;
-        }
+        if (err) { setError(err); return; }
         setSuccess(true);
     }
 
@@ -47,8 +40,8 @@ export default function RegistroPage() {
                 </div>
                 <h2 className="text-xl font-black text-slate-900 dark:text-white">Conta criada!</h2>
                 <p className="text-sm text-slate-500 max-w-xs">
-                    Enviamos um e-mail de confirmação para <strong>{email}</strong>. Confirme para
-                    ativar sua conta.
+                    Enviamos um e-mail de confirmação para <strong>{email}</strong>. Confirme para ativar sua
+                    conta.
                 </p>
                 <Link
                     href="/login"
@@ -62,62 +55,16 @@ export default function RegistroPage() {
 
     return (
         <div className="flex flex-col items-center justify-center min-h-screen px-5 py-12">
-            {/* Logo */}
             <div className="mb-10">
                 <SealEnterpriseLogo height={28} />
             </div>
 
             <div className="w-full max-w-sm">
-                <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">
-                    Criar conta
-                </h1>
-                <p className="text-sm text-slate-500 mb-6">
-                    Escolha o tipo de conta para começar
-                </p>
-
-                {/* Role selector */}
-                <div className="grid grid-cols-2 gap-3 mb-6">
-                    {(["comprador", "fornecedor"] as Role[]).map((r) => {
-                        const Icon = r === "comprador" ? ShoppingBag : Store;
-                        const label = r === "comprador" ? "Comprador" : "Fornecedor";
-                        const desc =
-                            r === "comprador"
-                                ? "Acesso ao catálogo e pedidos"
-                                : "Cadastre produtos e métricas";
-                        const active = role === r;
-                        return (
-                            <button
-                                key={r}
-                                type="button"
-                                onClick={() => setRole(r)}
-                                className={cn(
-                                    "flex flex-col items-start gap-1.5 p-4 rounded-2xl border-2 text-left transition-all",
-                                    active
-                                        ? "border-brand-primary bg-brand-primary/5"
-                                        : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
-                                )}
-                            >
-                                <Icon
-                                    className={cn(
-                                        "w-5 h-5",
-                                        active ? "text-brand-primary" : "text-slate-400"
-                                    )}
-                                />
-                                <p
-                                    className={cn(
-                                        "text-sm font-bold",
-                                        active ? "text-brand-primary" : "text-slate-700 dark:text-slate-200"
-                                    )}
-                                >
-                                    {label}
-                                </p>
-                                <p className="text-[11px] text-slate-400 leading-tight">{desc}</p>
-                            </button>
-                        );
-                    })}
-                </div>
+                <h1 className="text-2xl font-black text-slate-900 dark:text-white mb-1">Criar conta</h1>
+                <p className="text-sm text-slate-500 mb-8">Crie sua conta para começar a comprar</p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Nome */}
                     <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                             Nome completo
@@ -132,9 +79,11 @@ export default function RegistroPage() {
                         />
                     </div>
 
+                    {/* Empresa */}
                     <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                            Empresa <span className="text-slate-400 normal-case font-normal">(opcional)</span>
+                            Empresa{" "}
+                            <span className="text-slate-400 normal-case font-normal">(opcional)</span>
                         </label>
                         <input
                             type="text"
@@ -145,6 +94,7 @@ export default function RegistroPage() {
                         />
                     </div>
 
+                    {/* E-mail */}
                     <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                             E-mail
@@ -159,6 +109,7 @@ export default function RegistroPage() {
                         />
                     </div>
 
+                    {/* Senha */}
                     <div className="space-y-1.5">
                         <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                             Senha
@@ -196,7 +147,7 @@ export default function RegistroPage() {
                             loading ? "opacity-60 cursor-not-allowed" : "hover:bg-brand-primary-hover"
                         )}
                     >
-                        {loading ? "Criando conta..." : "Criar conta grátis"}
+                        {loading ? "Criando conta..." : "Criar conta"}
                     </button>
                 </form>
 

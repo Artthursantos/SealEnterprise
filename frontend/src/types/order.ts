@@ -1,30 +1,27 @@
-export type OrderStatus =
-    | "aguardando"
-    | "confirmado"
-    | "em_transito"
-    | "entregue"
-    | "cancelado";
+export type OrderStatus = "pending" | "confirmed" | "in_transit" | "delivered" | "cancelled";
+
+export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
+    pending: "Aguardando",
+    confirmed: "Confirmado",
+    in_transit: "Em Trânsito",
+    delivered: "Entregue",
+    cancelled: "Cancelado",
+};
 
 export interface OrderItem {
+    id: string;
     productId: string;
     productName: string;
-    productImage?: string;
-    supplierId: string;
-    supplierName: string;
+    productSku: string;
     quantity: number;
     unitPrice: number;
-    totalPrice: number;
 }
 
 export interface Order {
     id: string;
-    orderNumber: string;
-    createdAt: string;
-    updatedAt: string;
     status: OrderStatus;
+    totalPrice: number;
+    notes?: string;
     items: OrderItem[];
-    totalAmount: number;
-    supplierName: string;
-    estimatedDelivery?: string;
-    trackingCode?: string;
+    createdAt: string;
 }

@@ -24,7 +24,6 @@ export function useAuth() {
         name: string;
         email: string;
         password: string;
-        role: "comprador" | "fornecedor";
         company?: string;
     }) {
         const result = await signUp(params);

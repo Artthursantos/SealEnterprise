@@ -20,7 +20,6 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
 interface WhatsAppButtonProps {
   produto: string;
   preco: number;
-  fornecedor: string;
   quantidade?: number;
   /** "full" = full-width block, "icon" = square icon-only button */
   variant?: "full" | "icon";
@@ -38,14 +37,13 @@ const sizeMap = {
 export default function WhatsAppButton({
   produto,
   preco,
-  fornecedor,
   quantidade = 1,
   variant = "full",
   size = "md",
   className,
   label = "Comprar via WhatsApp",
 }: WhatsAppButtonProps) {
-  const url = buildWhatsAppUrl({ produto, preco, fornecedor, quantidade });
+  const url = buildWhatsAppUrl({ produto, preco, quantidade });
   const sz = sizeMap[size];
 
   if (variant === "icon") {

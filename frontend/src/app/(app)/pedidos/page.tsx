@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Order, OrderStatus } from "@/types/order";
-import { apiFetchOrders } from "@/services/orders.service";
-import { ChevronDown, Package, Truck, Clock, CheckCircle, XCircle, Copy, Check } from "lucide-react";
+import { fetchOrders } from "@/services/orders.service";
+import { ChevronDown, Package, Truck, Clock, CheckCircle, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function formatBRL(v: number) {
@@ -22,33 +22,25 @@ const statusConfig: Record<
     OrderStatus,
     { label: string; color: string; Icon: React.ComponentType<{ className?: string }> }
 > = {
-    aguardando: { label: "Aguardando", color: "bg-amber-100 text-amber-700", Icon: Clock },
-    confirmado: { label: "Confirmado", color: "bg-blue-100 text-blue-700", Icon: CheckCircle },
-    em_transito: { label: "Em Tr\u00e2nsito", color: "bg-teal-100 text-teal-700", Icon: Truck },
-    entregue: { label: "Entregue", color: "bg-emerald-100 text-emerald-700", Icon: CheckCircle },
-    cancelado: { label: "Cancelado", color: "bg-red-100 text-red-500", Icon: XCircle },
+    pending: { label: "Aguardando", color: "bg-amber-100 text-amber-700", Icon: Clock },
+    confirmed: { label: "Confirmado", color: "bg-blue-100 text-blue-700", Icon: CheckCircle },
+    in_transit: { label: "Em Trânsito", color: "bg-teal-100 text-teal-700", Icon: Truck },
+    delivered: { label: "Entregue", color: "bg-emerald-100 text-emerald-700", Icon: CheckCircle },
+    cancelled: { label: "Cancelado", color: "bg-red-100 text-red-500", Icon: XCircle },
 };
 
 type FilterTab = "todos" | OrderStatus;
 const TABS: { key: FilterTab; label: string }[] = [
     { key: "todos", label: "Todos" },
-    { key: "em_transito", label: "Em Tr\u00e2nsito" },
-    { key: "aguardando", label: "Aguardando" },
-    { key: "entregue", label: "Entregue" },
+    { key: "in_transit", label: "Em Trânsito" },
+    { key: "pending", label: "Aguardando" },
+    { key: "delivered", label: "Entregue" },
 ];
 
 function OrderCard({ order }: { order: Order }) {
     const [expanded, setExpanded] = useState(false);
-    const [copied, setCopied] = useState(false);
     const cfg = statusConfig[order.status];
     const { Icon } = cfg;
-
-    function copyTracking() {
-        if (!order.trackingCode) return;
-        navigator.clipboard.writeText(order.trackingCode);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-    }
 
     return (
         <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-card overflow-hidden">
@@ -60,7 +52,7 @@ function OrderCard({ order }: { order: Order }) {
                     <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-sm font-bold text-slate-900 dark:text-white">
-                                {order.orderNumber}
+                                #{order.id.slice(0, 8).toUpperCase()}
                             </span>
                             <span
                                 className={cn(
@@ -73,12 +65,12 @@ function OrderCard({ order }: { order: Order }) {
                             </span>
                         </div>
                         <p className="text-xs text-slate-500 mt-1">
-                            {order.supplierName} \u00b7 {formatDate(order.createdAt)}
+                            {formatDate(order.createdAt)}
                         </p>
                     </div>
                     <div className="text-right flex-shrink-0">
                         <p className="text-base font-black text-slate-900 dark:text-white">
-                            {formatBRL(order.totalAmount)}
+                            {formatBRL(order.totalPrice)}
                         </p>
                         <ChevronDown
                             className={cn(
@@ -102,45 +94,14 @@ function OrderCard({ order }: { order: Order }) {
                                     {item.productName}
                                 </p>
                                 <p className="text-xs text-slate-400">
-                                    {item.quantity}x \u00b7 {formatBRL(item.unitPrice)}/un.
+                                    {item.quantity}x · {formatBRL(item.unitPrice)}/un.
                                 </p>
                             </div>
                             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex-shrink-0">
-                                {formatBRL(item.totalPrice)}
+                                {formatBRL(item.unitPrice * item.quantity)}
                             </span>
                         </div>
                     ))}
-
-                    {order.trackingCode && (
-                        <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2">
-                            <div>
-                                <p className="text-xs text-slate-400 font-medium">Rastreamento</p>
-                                <p className="text-xs font-mono font-bold text-slate-700 dark:text-slate-200">
-                                    {order.trackingCode}
-                                </p>
-                            </div>
-                            <button
-                                onClick={copyTracking}
-                                className="text-slate-400 hover:text-brand-primary transition-colors p-1"
-                                aria-label="Copiar c\u00f3digo"
-                            >
-                                {copied ? (
-                                    <Check className="w-4 h-4 text-emerald-500" />
-                                ) : (
-                                    <Copy className="w-4 h-4" />
-                                )}
-                            </button>
-                        </div>
-                    )}
-
-                    {order.estimatedDelivery && (
-                        <p className="text-xs text-slate-400">
-                            Previs\u00e3o de entrega:{" "}
-                            <span className="font-semibold text-slate-600 dark:text-slate-300">
-                                {formatDate(order.estimatedDelivery)}
-                            </span>
-                        </p>
-                    )}
                 </div>
             )}
         </div>
@@ -168,15 +129,13 @@ function OrdersSkeleton() {
 export default function PedidosPage() {
     const [activeTab, setActiveTab] = useState<FilterTab>("todos");
     const [orders, setOrders] = useState<Order[]>([]);
-    const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         setLoading(true);
-        apiFetchOrders(activeTab !== "todos" ? activeTab : undefined)
-            .then(({ orders: data, meta }) => {
+        fetchOrders(activeTab !== "todos" ? activeTab : undefined)
+            .then((data) => {
                 setOrders(data);
-                setTotal(meta.total);
             })
             .catch(() => setOrders([]))
             .finally(() => setLoading(false));
@@ -186,7 +145,7 @@ export default function PedidosPage() {
         <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-24 md:max-w-4xl md:mx-auto">
             <div className="px-4 pt-4 pb-3 md:px-8 md:pt-6">
                 <h1 className="text-2xl font-black text-slate-900 dark:text-white">Meus Pedidos</h1>
-                <p className="text-sm text-slate-500">{total} pedidos no total</p>
+                <p className="text-sm text-slate-500">{orders.length} pedidos no total</p>
             </div>
 
             <div className="flex gap-2 px-4 pb-4 overflow-x-auto no-scrollbar md:px-8">

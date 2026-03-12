@@ -9,7 +9,6 @@ export interface FilterState {
     models: string[];
     storages: string[];
     colors: string[];
-    supplierIds: string[];
     priceMin: number;
     priceMax: number;
     conditions: string[];
@@ -22,7 +21,6 @@ const DEFAULT_FILTERS: FilterState = {
     models: [],
     storages: [],
     colors: [],
-    supplierIds: [],
     priceMin: 0,
     priceMax: 20000,
     conditions: [],
@@ -44,7 +42,6 @@ export function useFilters() {
                 if (updated.models.length > 0) count++;
                 if (updated.storages.length > 0) count++;
                 if (updated.colors.length > 0) count++;
-                if (updated.supplierIds.length > 0) count++;
                 if (updated.conditions.length > 0) count++;
                 if (updated.priceMin > 0 || updated.priceMax < 20000) count++;
                 if (updated.searchQuery) count++;

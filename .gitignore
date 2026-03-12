@@ -32,5 +32,4 @@ frontend/.yarn/install-state.gz
 # ─── Testing ─────────────────────────────────────────────
 frontend/coverage/
 
-FRONTEND.md
-BACKEND.md
+PROMPT.md
