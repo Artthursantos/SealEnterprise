@@ -132,7 +132,9 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
                   ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
                   : p.condition === "seminovo_ouro"
                     ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+                    : p.condition === "seminovo_bat70"
+                      ? "bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400"
+                      : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
               )}
             >
               <span className={cn(
@@ -141,7 +143,9 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
                   ? "bg-emerald-500"
                   : p.condition === "seminovo_ouro"
                     ? "bg-amber-400"
-                    : "bg-slate-400"
+                    : p.condition === "seminovo_bat70"
+                      ? "bg-orange-500"
+                      : "bg-slate-400"
               )} />
               {conditionLabel(p.condition)}
             </span>

@@ -61,6 +61,7 @@ const CONDITIONS = [
   { key: "novo", label: "Novo Lacrado" },
   { key: "seminovo_ouro", label: "Seminovo Ouro" },
   { key: "seminovo_prata", label: "Seminovo Prata" },
+  { key: "seminovo_bat70", label: "Seminovo Bat. 70%" },
 ] as const;
 
 export function conditionLabel(condition: string): string {

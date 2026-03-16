@@ -80,10 +80,12 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
               "text-[10px] font-bold px-2 py-0.5 rounded uppercase",
               isNovo(product.condition)
                 ? "bg-emerald-500/90 text-white"
-                : "bg-amber-500/90 text-white"
+                : product.condition === "seminovo_bat70"
+                  ? "bg-orange-500/90 text-white"
+                  : "bg-amber-500/90 text-white"
             )}
           >
-            {isNovo(product.condition) ? "Novo" : "Seminovo"}
+            {isNovo(product.condition) ? "Novo" : product.condition === "seminovo_bat70" ? "BAT 70%" : "Seminovo"}
           </span>
         </div>
       </div>
