@@ -2,7 +2,7 @@
 
 import { X, BatteryCharging, Monitor, Camera, ShoppingCart } from "lucide-react";
 import { Product } from "@/types/product";
-import { conditionLabel, isNovo } from "@/components/catalog/FilterBottomSheet";
+import { conditionLabel } from "@/components/catalog/FilterBottomSheet";
 import { cn } from "@/lib/utils";
 import QuantityStepper from "@/components/shared/QuantityStepper";
 import { useCartStore } from "@/store/cartStore";
