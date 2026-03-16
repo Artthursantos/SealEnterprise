@@ -3,9 +3,12 @@
 import { ShoppingCart } from "lucide-react";
 import { Product } from "@/types/product";
 import Badge from "@/components/shared/Badge";
+import { conditionLabel, isNovo } from "@/components/catalog/FilterBottomSheet";
 import { useCartStore } from "@/store/cartStore";
 import { createOrder } from "@/services/orders.service";
 import { useState } from "react";
+
+import { cn } from "@/lib/utils";
 
 interface ProductCardProps {
   product: Product;
@@ -72,11 +75,16 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {isLowStock && <Badge variant="low-stock" size="sm" />}
-          {product.condition === "seminovo" && (
-            <span className="bg-slate-800/80 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-              Seminovo
-            </span>
-          )}
+          <span
+            className={cn(
+              "text-[10px] font-bold px-2 py-0.5 rounded uppercase",
+              isNovo(product.condition)
+                ? "bg-emerald-500/90 text-white"
+                : "bg-amber-500/90 text-white"
+            )}
+          >
+            {isNovo(product.condition) ? "Novo" : "Seminovo"}
+          </span>
         </div>
       </div>
 
@@ -91,8 +99,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
           </span>
         </div>
         <p className="text-slate-500 dark:text-slate-400 text-[11px] mb-2.5 line-clamp-1">
-          {product.storage} • {product.color} •{" "}
-          {product.condition === "novo" ? "Novo Lacrado" : product.condition === "seminovo" ? "Seminovo" : "Recondicionado"}
+          {product.storage} • {product.color} • {conditionLabel(product.condition)}
         </p>
 
         <div className="flex gap-2">

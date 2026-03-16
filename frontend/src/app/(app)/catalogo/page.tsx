@@ -17,6 +17,7 @@ const DEFAULT_FILTERS: FilterState = {
     brands: [],
     models: [],
     storages: [],
+    conditions: [],
     priceMin: 0,
     priceMax: 99999,
 };
@@ -64,15 +65,16 @@ export default function CatalogoPage() {
         setPage(0);
     }, [filters, search]);
 
-    // Apply client-side filters (brand / model / storage)
+    // Apply client-side filters (brand / model / storage / condition)
     const filtered = useMemo(() => {
         return products.filter((p) => {
             if (filters.brands.length && !filters.brands.includes(p.brand)) return false;
             if (!matchesModelFilter(p.model, filters.models)) return false;
             if (filters.storages.length && !filters.storages.includes(p.storage ?? "")) return false;
+            if (filters.conditions.length && !filters.conditions.includes(p.condition)) return false;
             return true;
         });
-    }, [products, filters.brands, filters.models, filters.storages]);
+    }, [products, filters.brands, filters.models, filters.storages, filters.conditions]);
 
     // Paginate client-side
     const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -83,6 +85,7 @@ export default function CatalogoPage() {
         filters.brands.length,
         filters.models.length,
         filters.storages.length,
+        filters.conditions.length,
     ].reduce((a, b) => a + b, 0);
 
     return (

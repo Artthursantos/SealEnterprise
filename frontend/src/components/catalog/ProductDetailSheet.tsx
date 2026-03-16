@@ -2,6 +2,8 @@
 
 import { X, BatteryCharging, Monitor, Camera, ShoppingCart } from "lucide-react";
 import { Product } from "@/types/product";
+import { conditionLabel, isNovo } from "@/components/catalog/FilterBottomSheet";
+import { cn } from "@/lib/utils";
 import QuantityStepper from "@/components/shared/QuantityStepper";
 import { useCartStore } from "@/store/cartStore";
 import { useState, useEffect } from "react";
@@ -119,6 +121,30 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
                 <div className="w-full h-full bg-slate-200 dark:bg-slate-700 rounded-xl" />
               )}
             </div>
+          </div>
+
+          {/* Condition badge */}
+          <div className="px-4 pb-3">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full",
+                p.condition === "novo"
+                  ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400"
+                  : p.condition === "seminovo_ouro"
+                    ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400"
+              )}
+            >
+              <span className={cn(
+                "w-2 h-2 rounded-full",
+                p.condition === "novo"
+                  ? "bg-emerald-500"
+                  : p.condition === "seminovo_ouro"
+                    ? "bg-amber-400"
+                    : "bg-slate-400"
+              )} />
+              {conditionLabel(p.condition)}
+            </span>
           </div>
 
           {/* Specs grid */}

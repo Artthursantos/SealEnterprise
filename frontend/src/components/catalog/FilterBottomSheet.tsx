@@ -57,6 +57,20 @@ export function matchesModelFilter(model: string, selectedLines: string[]): bool
 const BRANDS = Object.keys(BRAND_LINES);
 const STORAGES = ["64GB", "128GB", "256GB", "512GB", "1TB", "2TB"];
 
+const CONDITIONS = [
+  { key: "novo", label: "Novo Lacrado" },
+  { key: "seminovo_ouro", label: "Seminovo Ouro" },
+  { key: "seminovo_prata", label: "Seminovo Prata" },
+] as const;
+
+export function conditionLabel(condition: string): string {
+  return CONDITIONS.find((c) => c.key === condition)?.label ?? condition;
+}
+
+export function isNovo(condition: string): boolean {
+  return condition === "novo";
+}
+
 const PRICE_RANGES = [
   { label: "Até R$ 3.000", min: 0, max: 3000 },
   { label: "R$ 3.000 – R$ 5.000", min: 3000, max: 5000 },
@@ -71,6 +85,7 @@ export interface FilterState {
   brands: string[];
   models: string[];
   storages: string[];
+  conditions: string[];
   priceMin: number;
   priceMax: number;
 }
@@ -104,6 +119,7 @@ export function InlineFilterBar({
     filters.brands.length > 0 ||
     filters.models.length > 0 ||
     filters.storages.length > 0 ||
+    filters.conditions.length > 0 ||
     filters.priceMin > 0 ||
     filters.priceMax < 99999;
 
@@ -146,6 +162,7 @@ export function InlineFilterBar({
         {/* Dropdown toggles */}
         {[
           { key: "modelo", label: "Modelo", count: filters.models.length },
+          { key: "condition", label: "Condição", count: filters.conditions.length },
           { key: "storage", label: "Capacidade", count: filters.storages.length },
           { key: "preco", label: "Preço", count: (filters.priceMin > 0 || filters.priceMax < 99999) ? 1 : 0 },
         ].map(({ key, label, count }) => (
@@ -170,7 +187,7 @@ export function InlineFilterBar({
         {hasActiveFilters && (
           <button
             onClick={() => {
-              onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 });
+              onApply({ brands: [], models: [], storages: [], conditions: [], priceMin: 0, priceMax: 99999 });
               setExpandedSection(null);
             }}
             className="whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium text-red-500 bg-red-50 dark:bg-red-950/30 flex-shrink-0"
@@ -200,6 +217,28 @@ export function InlineFilterBar({
                       )}
                     >
                       {line.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {expandedSection === "condition" && (
+              <div className="flex flex-wrap gap-2">
+                {CONDITIONS.map((c) => {
+                  const active = filters.conditions.includes(c.key);
+                  return (
+                    <button
+                      key={c.key}
+                      onClick={() => onApply({ ...filters, conditions: toggle(filters.conditions, c.key) })}
+                      className={cn(
+                        "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                        active
+                          ? "border-brand-primary bg-brand-primary text-white"
+                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      )}
+                    >
+                      {c.label}
                     </button>
                   );
                 })}
@@ -287,7 +326,7 @@ export default function FilterBottomSheet({
       : BRANDS.flatMap((b) => BRAND_LINES[b] ?? []);
 
   function reset() {
-    onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 });
+    onApply({ brands: [], models: [], storages: [], conditions: [], priceMin: 0, priceMax: 99999 });
   }
 
   return (
@@ -423,6 +462,30 @@ export default function FilterBottomSheet({
               })}
             </div>
           </section>
+
+          {/* Condição */}
+          <section>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Condição</h3>
+            <div className="flex flex-wrap gap-2">
+              {CONDITIONS.map((c) => {
+                const active = filters.conditions.includes(c.key);
+                return (
+                  <button
+                    key={c.key}
+                    onClick={() => onApply({ ...filters, conditions: toggle(filters.conditions, c.key) })}
+                    className={cn(
+                      "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
+                      active
+                        ? "border-brand-primary bg-brand-primary text-white"
+                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                    )}
+                  >
+                    {c.label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         </div>
 
         <div className="absolute bottom-0 inset-x-0 p-4 pb-8 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800">
@@ -458,7 +521,7 @@ export function FilterSidebar({
         <h2 className="text-sm font-bold text-slate-900 dark:text-white">Filtros</h2>
         <button
           onClick={() =>
-            onApply({ brands: [], models: [], storages: [], priceMin: 0, priceMax: 99999 })
+            onApply({ brands: [], models: [], storages: [], conditions: [], priceMin: 0, priceMax: 99999 })
           }
           className="text-xs text-brand-primary font-semibold hover:underline"
         >
@@ -575,6 +638,30 @@ export function FilterSidebar({
                   )}
                 >
                   {range.label}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Condição */}
+        <section>
+          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Condição</h3>
+          <div className="flex flex-wrap gap-2">
+            {CONDITIONS.map((c) => {
+              const active = filters.conditions.includes(c.key);
+              return (
+                <button
+                  key={c.key}
+                  onClick={() => onApply({ ...filters, conditions: toggle(filters.conditions, c.key) })}
+                  className={cn(
+                    "px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all",
+                    active
+                      ? "border-brand-primary bg-brand-primary text-white"
+                      : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                  )}
+                >
+                  {c.label}
                 </button>
               );
             })}

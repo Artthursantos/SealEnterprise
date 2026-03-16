@@ -1,5 +1,7 @@
 export type ProductCategory = "iphones" | "samsung" | "macbooks" | "acessorios";
 
+export type ProductCondition = "novo" | "seminovo_ouro" | "seminovo_prata";
+
 export interface Product {
     id: string;
     name: string;
@@ -9,7 +11,7 @@ export interface Product {
     category: ProductCategory;
     storage?: string;
     color?: string;
-    condition: "novo" | "seminovo" | "recondicionado";
+    condition: ProductCondition;
     price: number;
     stock: number;
     imageUrl: string | null;
