@@ -65,14 +65,34 @@ export default function CatalogoPage() {
         setPage(0);
     }, [filters, search]);
 
-    // Apply client-side filters (brand / model / storage / condition)
+    const CONDITION_PRIORITY: Record<string, number> = {
+        novo: 0,
+        seminovo_ouro: 1,
+        seminovo_prata: 2,
+        seminovo_bat70: 3,
+    };
+
+    // Apply client-side filters (brand / model / storage / condition) + priority sort
     const filtered = useMemo(() => {
-        return products.filter((p) => {
+        const result = products.filter((p) => {
             if (filters.brands.length && !filters.brands.includes(p.brand)) return false;
             if (!matchesModelFilter(p.model, filters.models)) return false;
             if (filters.storages.length && !filters.storages.includes(p.storage ?? "")) return false;
             if (filters.conditions.length && !filters.conditions.includes(p.condition)) return false;
             return true;
+        });
+
+        return result.sort((a, b) => {
+            // 1. Products with images first
+            const imgA = a.imageUrl ? 0 : 1;
+            const imgB = b.imageUrl ? 0 : 1;
+            if (imgA !== imgB) return imgA - imgB;
+            // 2. Condition priority: novo > seminovo_ouro > seminovo_prata > seminovo_bat70
+            const condA = CONDITION_PRIORITY[a.condition] ?? 99;
+            const condB = CONDITION_PRIORITY[b.condition] ?? 99;
+            if (condA !== condB) return condA - condB;
+            // 3. Price descending (premium first)
+            return b.price - a.price;
         });
     }, [products, filters.brands, filters.models, filters.storages, filters.conditions]);
 

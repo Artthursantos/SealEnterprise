@@ -50,7 +50,7 @@ export async function fetchProducts(query: FetchProductsQuery = {}): Promise<{
         .from("products")
         .select("*", { count: "exact" })
         .eq("is_active", true)
-        .order("updated_at", { ascending: false });
+        .order("name", { ascending: true });
 
     if (query.category) q = q.eq("category", query.category);
     if (query.brand) q = q.eq("brand", query.brand);
