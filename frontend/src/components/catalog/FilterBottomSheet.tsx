@@ -14,25 +14,39 @@ interface ProductLine {
 const BRAND_LINES: Record<string, ProductLine[]> = {
   Apple: [
     { key: "iphone", label: "iPhones" },
+    { key: "ipad", label: "iPad" },
     { key: "macbook", label: "MacBook" },
     { key: "watch", label: "Watch" },
     { key: "airpods", label: "AirPods" },
+    { key: "apple-acc", label: "Acessórios" },
   ],
   Samsung: [
-    { key: "galaxy", label: "Galaxy S" },
+    { key: "galaxy-s", label: "Galaxy S" },
+    { key: "galaxy-a", label: "Galaxy A" },
+    { key: "galaxy-note", label: "Galaxy Note" },
     { key: "fold", label: "Fold" },
     { key: "flip", label: "Flip" },
+  ],
+  Motorola: [
+    { key: "moto-edge", label: "Moto Edge" },
+    { key: "moto-g", label: "Moto G" },
   ],
 };
 
 const LINE_MATCHERS: Record<string, (model: string) => boolean> = {
   iphone: (m) => /^iphone/i.test(m),
+  ipad: (m) => /^ipad/i.test(m),
   macbook: (m) => /^macbook/i.test(m),
   watch: (m) => /watch/i.test(m),
   airpods: (m) => /airpods/i.test(m),
-  galaxy: (m) => /^galaxy s/i.test(m),
+  "apple-acc": (m) => /^(cabo|carregador|earpods)/i.test(m),
+  "galaxy-s": (m) => /^galaxy s/i.test(m),
+  "galaxy-a": (m) => /^galaxy a/i.test(m),
+  "galaxy-note": (m) => /^galaxy note/i.test(m),
   fold: (m) => /fold/i.test(m),
   flip: (m) => /flip/i.test(m),
+  "moto-edge": (m) => /^moto edge/i.test(m),
+  "moto-g": (m) => /^moto g/i.test(m),
 };
 
 export function matchesModelFilter(model: string, selectedLines: string[]): boolean {
@@ -41,7 +55,7 @@ export function matchesModelFilter(model: string, selectedLines: string[]): bool
 }
 
 const BRANDS = Object.keys(BRAND_LINES);
-const STORAGES = ["64GB", "128GB", "256GB", "512GB", "1TB"];
+const STORAGES = ["64GB", "128GB", "256GB", "512GB", "1TB", "2TB"];
 
 const PRICE_RANGES = [
   { label: "Até R$ 3.000", min: 0, max: 3000 },
