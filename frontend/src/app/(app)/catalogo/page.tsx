@@ -11,6 +11,7 @@ import FilterBottomSheet, {
 import ProductDetailSheet from "@/components/catalog/ProductDetailSheet";
 import { fetchProducts } from "@/services/products.service";
 import type { Product } from "@/types/product";
+import { cn } from "@/lib/utils";
 
 const DEFAULT_FILTERS: FilterState = {
     brands: [],
@@ -19,6 +20,8 @@ const DEFAULT_FILTERS: FilterState = {
     priceMin: 0,
     priceMax: 99999,
 };
+
+const PAGE_SIZE = 40;
 
 export default function CatalogoPage() {
     const [search, setSearch] = useState("");
@@ -29,7 +32,9 @@ export default function CatalogoPage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [page, setPage] = useState(0);
 
+    // Fetch all products matching server-side filters (search + price)
     const loadProducts = useCallback(async () => {
         setLoading(true);
         setError(null);
@@ -38,7 +43,8 @@ export default function CatalogoPage() {
                 search: search || undefined,
                 minPrice: filters.priceMin > 0 ? filters.priceMin : undefined,
                 maxPrice: filters.priceMax < 99999 ? filters.priceMax : undefined,
-                limit: 100,
+                limit: 1000,
+                offset: 0,
             });
             setProducts(res.products);
         } catch {
@@ -53,7 +59,12 @@ export default function CatalogoPage() {
         return () => clearTimeout(timer);
     }, [loadProducts, search]);
 
-    // Apply multi-select filters client-side (brand / model / storage)
+    // Reset page when filters change
+    useEffect(() => {
+        setPage(0);
+    }, [filters, search]);
+
+    // Apply client-side filters (brand / model / storage)
     const filtered = useMemo(() => {
         return products.filter((p) => {
             if (filters.brands.length && !filters.brands.includes(p.brand)) return false;
@@ -62,6 +73,11 @@ export default function CatalogoPage() {
             return true;
         });
     }, [products, filters.brands, filters.models, filters.storages]);
+
+    // Paginate client-side
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const currentPage = Math.min(page, totalPages - 1);
+    const paged = filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
     const activeFilterCount = [
         filters.brands.length,
@@ -117,15 +133,66 @@ export default function CatalogoPage() {
                         </button>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                        {filtered.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                                onClick={() => setSelected(product)}
-                            />
-                        ))}
-                    </div>
+                    <>
+                        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            {paged.map((product) => (
+                                <ProductCard
+                                    key={product.id}
+                                    product={product}
+                                    onClick={() => setSelected(product)}
+                                />
+                            ))}
+                        </div>
+
+                        {/* Dot pagination */}
+                        {totalPages > 1 && (
+                            <div className="flex items-center justify-center gap-1.5 pt-6 pb-2">
+                                {Array.from({ length: totalPages }).map((_, i) => {
+                                    // Show max 7 dots: first, last, current ± 1, and ellipsis dots
+                                    const show =
+                                        totalPages <= 7 ||
+                                        i === 0 ||
+                                        i === totalPages - 1 ||
+                                        Math.abs(i - currentPage) <= 1;
+                                    const isGap =
+                                        !show &&
+                                        (i === 1 || i === totalPages - 2);
+
+                                    if (!show && !isGap) return null;
+
+                                    if (isGap) {
+                                        return (
+                                            <span
+                                                key={i}
+                                                className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700"
+                                            />
+                                        );
+                                    }
+
+                                    return (
+                                        <button
+                                            key={i}
+                                            onClick={() => {
+                                                setPage(i);
+                                                window.scrollTo({ top: 0, behavior: "smooth" });
+                                            }}
+                                            className={cn(
+                                                "rounded-full transition-all",
+                                                i === currentPage
+                                                    ? "w-6 h-2.5 bg-brand-primary"
+                                                    : "w-2.5 h-2.5 bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500"
+                                            )}
+                                            aria-label={`Página ${i + 1}`}
+                                        />
+                                    );
+                                })}
+                            </div>
+                        )}
+
+                        <p className="text-center text-xs text-slate-400 pb-4">
+                            {filtered.length} produto{filtered.length !== 1 ? "s" : ""}
+                        </p>
+                    </>
                 )}
             </main>
 

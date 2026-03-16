@@ -6,6 +6,7 @@ const supabase = createClient();
 
 export interface FetchProductsQuery {
     category?: ProductCategory;
+    brand?: string;
     search?: string;
     minPrice?: number;
     maxPrice?: number;
@@ -42,6 +43,9 @@ export async function fetchProducts(query: FetchProductsQuery = {}): Promise<{
     products: Product[];
     total: number;
 }> {
+    const limit = query.limit ?? 20;
+    const offset = query.offset ?? 0;
+
     let q = supabase
         .from("products")
         .select("*", { count: "exact" })
@@ -49,12 +53,12 @@ export async function fetchProducts(query: FetchProductsQuery = {}): Promise<{
         .order("updated_at", { ascending: false });
 
     if (query.category) q = q.eq("category", query.category);
+    if (query.brand) q = q.eq("brand", query.brand);
     if (query.search) q = q.ilike("name", `%${query.search}%`);
     if (query.minPrice) q = q.gte("price", query.minPrice);
     if (query.maxPrice) q = q.lte("price", query.maxPrice);
-    if (query.limit) q = q.limit(query.limit);
-    if (query.offset)
-        q = q.range(query.offset, query.offset + (query.limit ?? 20) - 1);
+
+    q = q.range(offset, offset + limit - 1);
 
     const { data, error, count } = await q;
     if (error) throw new Error(error.message);
