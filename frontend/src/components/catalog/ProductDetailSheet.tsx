@@ -1,6 +1,6 @@
 "use client";
 
-import { X, BatteryCharging, Monitor, Camera, ShoppingCart } from "lucide-react";
+import { X, BatteryCharging, Monitor, Camera, ShoppingCart, Award, Shield, BadgeCheck } from "lucide-react";
 import { Product } from "@/types/product";
 import { conditionLabel } from "@/components/catalog/FilterBottomSheet";
 import { cn } from "@/lib/utils";
@@ -164,6 +164,90 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
                   <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 mt-0.5">{value}</span>
                 </div>
               ))}
+            </div>
+          )}
+
+          {/* Quality Standards */}
+          {p.condition !== "novo" && (
+            <div className="px-4 pb-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Padrões de Qualidade</h3>
+              <div className="grid grid-cols-3 gap-3">
+                {/* Category */}
+                <div className={cn(
+                  "p-3 rounded-xl border flex flex-col items-center text-center",
+                  p.condition === "seminovo_ouro"
+                    ? "bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800"
+                    : p.condition === "seminovo_prata"
+                      ? "bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700"
+                      : "bg-orange-50 dark:bg-orange-950/30 border-orange-200 dark:border-orange-800"
+                )}>
+                  <Award className={cn(
+                    "w-5 h-5 mb-1",
+                    p.condition === "seminovo_ouro"
+                      ? "text-amber-500"
+                      : p.condition === "seminovo_prata"
+                        ? "text-slate-400"
+                        : "text-orange-500"
+                  )} />
+                  <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Categoria</span>
+                  <span className={cn(
+                    "text-xs font-bold mt-0.5",
+                    p.condition === "seminovo_ouro"
+                      ? "text-amber-600 dark:text-amber-400"
+                      : p.condition === "seminovo_prata"
+                        ? "text-slate-600 dark:text-slate-300"
+                        : "text-orange-600 dark:text-orange-400"
+                  )}>
+                    {p.condition === "seminovo_ouro" ? "Ouro" : p.condition === "seminovo_prata" ? "Prata" : "Bat 70%"}
+                  </span>
+                </div>
+
+                {/* Warranty */}
+                <div className="bg-emerald-50 dark:bg-emerald-950/30 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 flex flex-col items-center text-center">
+                  <Shield className="w-5 h-5 text-emerald-500 mb-1" />
+                  <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Garantia</span>
+                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">3 meses</span>
+                </div>
+
+                {/* Originality */}
+                <div className="bg-blue-50 dark:bg-blue-950/30 p-3 rounded-xl border border-blue-200 dark:border-blue-800 flex flex-col items-center text-center">
+                  <BadgeCheck className="w-5 h-5 text-blue-500 mb-1" />
+                  <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">Origem</span>
+                  <span className="text-xs font-bold text-blue-600 dark:text-blue-400 mt-0.5">100% Original</span>
+                </div>
+              </div>
+
+              {/* Extra info for condition */}
+              <div className="mt-2.5 px-1">
+                {p.condition === "seminovo_ouro" && (
+                  <p className="text-[11px] text-amber-600/80 dark:text-amber-400/80">
+                    ✦ Praticamente sem marcas de uso, estética excelente. Bateria acima de 80%.
+                  </p>
+                )}
+                {p.condition === "seminovo_prata" && (
+                  <p className="text-[11px] text-slate-500">
+                    ✦ Algumas marcas de uso visíveis, totalmente funcional. Bateria acima de 80%.
+                  </p>
+                )}
+                {p.condition === "seminovo_bat70" && (
+                  <p className="text-[11px] text-orange-600/80 dark:text-orange-400/80">
+                    Bateria a partir de 70%. Caso haja troca da bateria, a garantia é automaticamente perdida.
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Quality banner for new products */}
+          {p.condition === "novo" && (
+            <div className="px-4 pb-4">
+              <div className="bg-emerald-50 dark:bg-emerald-950/30 rounded-xl border border-emerald-200 dark:border-emerald-800 p-3 flex items-center gap-3">
+                <BadgeCheck className="w-6 h-6 text-emerald-500 flex-shrink-0" />
+                <div>
+                  <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 block">Produto Novo Lacrado</span>
+                  <span className="text-[11px] text-emerald-600/80 dark:text-emerald-400/70">100% original com garantia de fábrica</span>
+                </div>
+              </div>
             </div>
           )}
 

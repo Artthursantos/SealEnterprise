@@ -167,48 +167,89 @@ export default function CatalogoPage() {
                             ))}
                         </div>
 
-                        {/* Dot pagination */}
+                        {/* Pagination */}
                         {totalPages > 1 && (
-                            <div className="flex items-center justify-center gap-1.5 pt-6 pb-2">
-                                {Array.from({ length: totalPages }).map((_, i) => {
-                                    // Show max 7 dots: first, last, current ± 1, and ellipsis dots
-                                    const show =
-                                        totalPages <= 7 ||
-                                        i === 0 ||
-                                        i === totalPages - 1 ||
-                                        Math.abs(i - currentPage) <= 1;
-                                    const isGap =
-                                        !show &&
-                                        (i === 1 || i === totalPages - 2);
+                            <div className="pt-6 pb-2 space-y-3">
+                                {/* Previous / Next buttons */}
+                                <div className="flex items-center justify-center gap-3">
+                                    <button
+                                        onClick={() => {
+                                            setPage(Math.max(0, currentPage - 1));
+                                            window.scrollTo({ top: 0, behavior: "smooth" });
+                                        }}
+                                        disabled={currentPage === 0}
+                                        className={cn(
+                                            "flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95",
+                                            currentPage === 0
+                                                ? "bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600 cursor-not-allowed"
+                                                : "bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20"
+                                        )}
+                                    >
+                                        ← Anterior
+                                    </button>
 
-                                    if (!show && !isGap) return null;
+                                    <span className="text-sm font-semibold text-slate-500 dark:text-slate-400 min-w-[80px] text-center">
+                                        {currentPage + 1} de {totalPages}
+                                    </span>
 
-                                    if (isGap) {
+                                    <button
+                                        onClick={() => {
+                                            setPage(Math.min(totalPages - 1, currentPage + 1));
+                                            window.scrollTo({ top: 0, behavior: "smooth" });
+                                        }}
+                                        disabled={currentPage >= totalPages - 1}
+                                        className={cn(
+                                            "flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95",
+                                            currentPage >= totalPages - 1
+                                                ? "bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600 cursor-not-allowed"
+                                                : "bg-brand-primary/10 text-brand-primary hover:bg-brand-primary/20"
+                                        )}
+                                    >
+                                        Próximo →
+                                    </button>
+                                </div>
+
+                                {/* Dot indicators */}
+                                <div className="flex items-center justify-center gap-1.5">
+                                    {Array.from({ length: totalPages }).map((_, i) => {
+                                        const show =
+                                            totalPages <= 7 ||
+                                            i === 0 ||
+                                            i === totalPages - 1 ||
+                                            Math.abs(i - currentPage) <= 1;
+                                        const isGap =
+                                            !show &&
+                                            (i === 1 || i === totalPages - 2);
+
+                                        if (!show && !isGap) return null;
+
+                                        if (isGap) {
+                                            return (
+                                                <span
+                                                    key={i}
+                                                    className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700"
+                                                />
+                                            );
+                                        }
+
                                         return (
-                                            <span
+                                            <button
                                                 key={i}
-                                                className="w-1.5 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700"
+                                                onClick={() => {
+                                                    setPage(i);
+                                                    window.scrollTo({ top: 0, behavior: "smooth" });
+                                                }}
+                                                className={cn(
+                                                    "rounded-full transition-all",
+                                                    i === currentPage
+                                                        ? "w-6 h-2.5 bg-brand-primary"
+                                                        : "w-2.5 h-2.5 bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500"
+                                                )}
+                                                aria-label={`Página ${i + 1}`}
                                             />
                                         );
-                                    }
-
-                                    return (
-                                        <button
-                                            key={i}
-                                            onClick={() => {
-                                                setPage(i);
-                                                window.scrollTo({ top: 0, behavior: "smooth" });
-                                            }}
-                                            className={cn(
-                                                "rounded-full transition-all",
-                                                i === currentPage
-                                                    ? "w-6 h-2.5 bg-brand-primary"
-                                                    : "w-2.5 h-2.5 bg-slate-300 dark:bg-slate-600 hover:bg-slate-400 dark:hover:bg-slate-500"
-                                            )}
-                                            aria-label={`Página ${i + 1}`}
-                                        />
-                                    );
-                                })}
+                                    })}
+                                </div>
                             </div>
                         )}
 
