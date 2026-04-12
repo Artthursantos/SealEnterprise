@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Order, OrderStatus } from "@/types/order";
 import { fetchOrders } from "@/services/orders.service";
 import { ChevronDown, Package, Truck, Clock, CheckCircle, XCircle } from "lucide-react";
@@ -39,6 +40,7 @@ const TABS: { key: FilterTab; label: string }[] = [
 
 function OrderCard({ order }: { order: Order }) {
     const [expanded, setExpanded] = useState(false);
+    const prefersReduced = useReducedMotion();
     const cfg = statusConfig[order.status];
     const { Icon } = cfg;
 
@@ -82,28 +84,38 @@ function OrderCard({ order }: { order: Order }) {
                 </div>
             </button>
 
-            {expanded && (
-                <div className="border-t border-slate-100 dark:border-slate-800 px-4 py-3 space-y-3">
-                    {order.items.map((item, i) => (
-                        <div key={i} className="flex gap-3 items-center">
-                            <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center flex-shrink-0">
-                                <Package className="w-4 h-4 text-slate-400" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-xs font-medium text-slate-900 dark:text-white line-clamp-1">
-                                    {item.productName}
-                                </p>
-                                <p className="text-xs text-slate-400">
-                                    {item.quantity}x · {formatBRL(item.unitPrice)}/un.
-                                </p>
-                            </div>
-                            <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex-shrink-0">
-                                {formatBRL(item.unitPrice * item.quantity)}
-                            </span>
+            <AnimatePresence>
+                {expanded && (
+                    <motion.div
+                        initial={prefersReduced ? {} : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={prefersReduced ? {} : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden"
+                    >
+                        <div className="border-t border-slate-100 dark:border-slate-800 px-4 py-3 space-y-3">
+                            {order.items.map((item, i) => (
+                                <div key={i} className="flex gap-3 items-center">
+                                    <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center flex-shrink-0">
+                                        <Package className="w-4 h-4 text-slate-400" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-xs font-medium text-slate-900 dark:text-white line-clamp-1">
+                                            {item.productName}
+                                        </p>
+                                        <p className="text-xs text-slate-400">
+                                            {item.quantity}x · {formatBRL(item.unitPrice)}/un.
+                                        </p>
+                                    </div>
+                                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex-shrink-0">
+                                        {formatBRL(item.unitPrice * item.quantity)}
+                                    </span>
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-            )}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
@@ -130,6 +142,7 @@ export default function PedidosPage() {
     const [activeTab, setActiveTab] = useState<FilterTab>("todos");
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
+    const prefersReduced = useReducedMotion();
 
     useEffect(() => {
         setLoading(true);
@@ -143,10 +156,10 @@ export default function PedidosPage() {
 
     return (
         <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-24 md:max-w-4xl md:mx-auto">
-            <div className="px-4 pt-4 pb-3 md:px-8 md:pt-6">
+            <motion.div initial={prefersReduced ? {} : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="px-4 pt-4 pb-3 md:px-8 md:pt-6">
                 <h1 className="text-2xl font-black text-slate-900 dark:text-white">Meus Pedidos</h1>
                 <p className="text-sm text-slate-500">{orders.length} pedidos no total</p>
-            </div>
+            </motion.div>
 
             <div className="flex gap-2 px-4 pb-4 overflow-x-auto no-scrollbar md:px-8">
                 {TABS.map((tab) => (
@@ -175,7 +188,16 @@ export default function PedidosPage() {
                             <p className="text-sm text-slate-400">Nenhum pedido encontrado</p>
                         </div>
                     ) : (
-                        orders.map((order) => <OrderCard key={order.id} order={order} />)
+                        orders.map((order, i) => (
+                            <motion.div
+                                key={order.id}
+                                initial={prefersReduced ? {} : { opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.4, delay: i * 0.06 }}
+                            >
+                                <OrderCard order={order} />
+                            </motion.div>
+                        ))
                     )}
                 </div>
             )}

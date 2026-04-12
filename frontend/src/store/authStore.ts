@@ -23,7 +23,7 @@ interface AuthState {
         password: string;
         name: string;
         company?: string;
-    }) => Promise<{ error: string | null }>;
+    }) => Promise<{ error: string | null; confirmed: boolean }>;
     signOut: () => Promise<void>;
     loadSession: () => Promise<void>;
 }
@@ -117,7 +117,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
     signUp: async ({ email, password, name, company }) => {
         const supabase = createClient();
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: {
@@ -127,11 +127,44 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
         if (error) {
             if (error.message.includes("already registered"))
-                return { error: "E-mail já cadastrado." };
-            return { error: error.message };
+                return { error: "E-mail já cadastrado.", confirmed: false };
+            return { error: error.message, confirmed: false };
         }
 
-        return { error: null };
+        // Auto-confirm: session exists immediately after signUp
+        if (data.session) {
+            const u = data.user!;
+            const { data: profileData } = await supabase
+                .from("profiles")
+                .select("*")
+                .eq("id", u.id)
+                .single();
+
+            const profile: UserProfile | null = profileData
+                ? {
+                    id: profileData.id,
+                    name: profileData.name,
+                    company: profileData.company ?? undefined,
+                    phone: profileData.phone ?? undefined,
+                    createdAt: profileData.created_at ?? "",
+                }
+                : null;
+
+            set({
+                user: {
+                    id: u.id,
+                    email: u.email ?? "",
+                    name: profile?.name ?? u.user_metadata?.name ?? "",
+                    company: profile?.company,
+                    phone: profile?.phone,
+                },
+                profile,
+            });
+
+            return { error: null, confirmed: true };
+        }
+
+        return { error: null, confirmed: false };
     },
 
     signOut: async () => {

@@ -29,7 +29,6 @@ export default function Sidebar() {
     const user = useAuthStore((s) => s.user);
     const signOut = useAuthStore((s) => s.signOut);
     const totalItems = useCartStore((s) => s.totalItems);
-
     async function handleSignOut() {
         await signOut();
         router.replace("/login");
@@ -50,6 +49,7 @@ export default function Sidebar() {
                         <Link
                             key={href}
                             href={href}
+                            onMouseEnter={() => router.prefetch(href)}
                             className={cn(
                                 "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all group",
                                 isActive

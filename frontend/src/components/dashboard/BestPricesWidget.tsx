@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Star, ShoppingCart } from "lucide-react";
 import { fetchFeaturedProducts } from "@/services/products.service";
@@ -12,6 +13,7 @@ function formatBRL(v: number) {
 }
 
 export default function BestPricesWidget() {
+  const prefersReduced = useReducedMotion();
   const [items, setItems] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const addItem = useCartStore((s) => s.addItem);
@@ -42,7 +44,12 @@ export default function BestPricesWidget() {
 
   return (
     <section className="mt-10 px-5 md:mt-0 md:px-0">
-      <div className="flex items-center justify-between mb-5">
+      <motion.div
+        initial={prefersReduced ? {} : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="flex items-center justify-between mb-5"
+      >
         <h2 className="text-xl font-bold tracking-tight">Destaques</h2>
         <Link
           href="/catalogo"
@@ -51,15 +58,18 @@ export default function BestPricesWidget() {
           Ver catálogo
           <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
         </Link>
-      </div>
+      </motion.div>
 
       <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-1 md:gap-4">
         {items.map((item, idx) => {
           const isFirst = idx === 0;
 
           return (
-            <div
+            <motion.div
               key={item.id}
+              initial={prefersReduced ? {} : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 * idx }}
               className="group relative bg-white dark:bg-slate-900 p-4 rounded-3xl shadow-card border border-slate-50 dark:border-slate-800"
             >
               <div className="flex gap-4 mb-4">
@@ -105,7 +115,7 @@ export default function BestPricesWidget() {
                 <ShoppingCart className="w-3.5 h-3.5" />
                 Adicionar ao Carrinho
               </button>
-            </div>
+            </motion.div>
           );
         })}
       </div>

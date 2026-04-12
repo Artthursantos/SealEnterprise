@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
@@ -50,37 +51,51 @@ export default function Navbar() {
       </nav>
 
       {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <div
-            className="absolute inset-0 bg-black/30"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="absolute top-16 left-0 right-0 bg-white dark:bg-[#0F231F] border-b border-brand-primary/10 px-4 py-6 flex flex-col gap-4">
-            <Link
-              href="#funcionalidades"
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-40 md:hidden"
+          >
+            <div
+              className="absolute inset-0 bg-black/30"
               onClick={() => setMobileOpen(false)}
-              className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand-primary transition-colors py-2"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.2 }}
+              className="absolute top-16 left-0 right-0 bg-white dark:bg-[#0F231F] border-b border-brand-primary/10 px-4 py-6 flex flex-col gap-4"
             >
-              Funcionalidades
-            </Link>
-            <Link
-              href="#precos"
-              onClick={() => setMobileOpen(false)}
-              className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand-primary transition-colors py-2"
-            >
-              Preços
-            </Link>
-            <Link
-              href="/dashboard"
-              onClick={() => setMobileOpen(false)}
-              className="text-brand-primary text-sm font-bold py-2"
-            >
-              Entrar
-            </Link>
-          </div>
-        </div>
-      )}
+              <Link
+                href="#funcionalidades"
+                onClick={() => setMobileOpen(false)}
+                className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand-primary transition-colors py-2"
+              >
+                Funcionalidades
+              </Link>
+              <Link
+                href="#precos"
+                onClick={() => setMobileOpen(false)}
+                className="text-sm font-medium text-slate-700 dark:text-slate-300 hover:text-brand-primary transition-colors py-2"
+              >
+                Preços
+              </Link>
+              <Link
+                href="/dashboard"
+                onClick={() => setMobileOpen(false)}
+                className="text-brand-primary text-sm font-bold py-2"
+              >
+                Entrar
+              </Link>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

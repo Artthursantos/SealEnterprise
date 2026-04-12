@@ -1,6 +1,7 @@
 "use client";
 
 import { X, Check, ChevronDown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
@@ -132,8 +133,9 @@ export function InlineFilterBar({
         {BRANDS.map((brand) => {
           const active = filters.brands.includes(brand);
           return (
-            <button
+            <motion.button
               key={brand}
+              whileTap={{ scale: 0.92 }}
               onClick={() => {
                 const newBrands = toggle(filters.brands, brand);
                 // Clear lines that no longer belong to selected brands
@@ -154,7 +156,7 @@ export function InlineFilterBar({
               )}
             >
               {brand}
-            </button>
+            </motion.button>
           );
         })}
 
@@ -167,8 +169,9 @@ export function InlineFilterBar({
           { key: "storage", label: "Capacidade", count: filters.storages.length },
           { key: "preco", label: "Preço", count: (filters.priceMin > 0 || filters.priceMax < 99999) ? 1 : 0 },
         ].map(({ key, label, count }) => (
-          <button
+          <motion.button
             key={key}
+            whileTap={{ scale: 0.92 }}
             onClick={() => toggleSection(key)}
             className={cn(
               "whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium transition-all flex-shrink-0 flex items-center gap-1",
@@ -182,7 +185,7 @@ export function InlineFilterBar({
             {label}
             {count > 0 && <span className="text-xs font-bold">({count})</span>}
             <ChevronDown className={cn("w-3 h-3 transition-transform", expandedSection === key && "rotate-180")} />
-          </button>
+          </motion.button>
         ))}
 
         {hasActiveFilters && (
@@ -199,105 +202,120 @@ export function InlineFilterBar({
       </div>
 
       {/* Secondary filter panel (expandable) */}
-      {expandedSection && (
-        <div className="px-4 pb-3 pt-1">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-            {expandedSection === "modelo" && (
-              <div className="flex flex-wrap gap-2">
-                {availableLines.map((line) => {
-                  const active = filters.models.includes(line.key);
-                  return (
-                    <button
-                      key={line.key}
-                      onClick={() => onApply({ ...filters, models: toggle(filters.models, line.key) })}
-                      className={cn(
-                        "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
-                        active
-                          ? "border-brand-primary bg-brand-primary text-white"
-                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      )}
-                    >
-                      {line.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+      <AnimatePresence>
+        {expandedSection && (
+          <motion.div
+            key={expandedSection}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="px-4 pb-3 pt-1">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+                {expandedSection === "modelo" && (
+                  <div className="flex flex-wrap gap-2">
+                    {availableLines.map((line) => {
+                      const active = filters.models.includes(line.key);
+                      return (
+                        <motion.button
+                          key={line.key}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() => onApply({ ...filters, models: toggle(filters.models, line.key) })}
+                          className={cn(
+                            "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                            active
+                              ? "border-brand-primary bg-brand-primary text-white"
+                              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          )}
+                        >
+                          {line.label}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
 
-            {expandedSection === "condition" && (
-              <div className="flex flex-wrap gap-2">
-                {CONDITIONS.map((c) => {
-                  const active = filters.conditions.includes(c.key);
-                  return (
-                    <button
-                      key={c.key}
-                      onClick={() => onApply({ ...filters, conditions: toggle(filters.conditions, c.key) })}
-                      className={cn(
-                        "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
-                        active
-                          ? "border-brand-primary bg-brand-primary text-white"
-                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      )}
-                    >
-                      {c.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                {expandedSection === "condition" && (
+                  <div className="flex flex-wrap gap-2">
+                    {CONDITIONS.map((c) => {
+                      const active = filters.conditions.includes(c.key);
+                      return (
+                        <motion.button
+                          key={c.key}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() => onApply({ ...filters, conditions: toggle(filters.conditions, c.key) })}
+                          className={cn(
+                            "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                            active
+                              ? "border-brand-primary bg-brand-primary text-white"
+                              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          )}
+                        >
+                          {c.label}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
 
-            {expandedSection === "storage" && (
-              <div className="flex flex-wrap gap-2">
-                {STORAGES.map((s) => {
-                  const active = filters.storages.includes(s);
-                  return (
-                    <button
-                      key={s}
-                      onClick={() => onApply({ ...filters, storages: toggle(filters.storages, s) })}
-                      className={cn(
-                        "px-4 py-2 rounded-full text-xs font-bold transition-all border",
-                        active
-                          ? "border-brand-primary bg-brand-primary text-white"
-                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      )}
-                    >
-                      {s}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                {expandedSection === "storage" && (
+                  <div className="flex flex-wrap gap-2">
+                    {STORAGES.map((s) => {
+                      const active = filters.storages.includes(s);
+                      return (
+                        <motion.button
+                          key={s}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() => onApply({ ...filters, storages: toggle(filters.storages, s) })}
+                          className={cn(
+                            "px-4 py-2 rounded-full text-xs font-bold transition-all border",
+                            active
+                              ? "border-brand-primary bg-brand-primary text-white"
+                              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          )}
+                        >
+                          {s}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
 
-            {expandedSection === "preco" && (
-              <div className="flex flex-wrap gap-2">
-                {PRICE_RANGES.map((range) => {
-                  const active = filters.priceMin === range.min && filters.priceMax === range.max;
-                  return (
-                    <button
-                      key={range.label}
-                      onClick={() => {
-                        if (active) {
-                          onApply({ ...filters, priceMin: 0, priceMax: 99999 });
-                        } else {
-                          onApply({ ...filters, priceMin: range.min, priceMax: range.max });
-                        }
-                      }}
-                      className={cn(
-                        "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
-                        active
-                          ? "border-brand-primary bg-brand-primary text-white"
-                          : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      )}
-                    >
-                      {range.label}
-                    </button>
-                  );
-                })}
+                {expandedSection === "preco" && (
+                  <div className="flex flex-wrap gap-2">
+                    {PRICE_RANGES.map((range) => {
+                      const active = filters.priceMin === range.min && filters.priceMax === range.max;
+                      return (
+                        <motion.button
+                          key={range.label}
+                          whileTap={{ scale: 0.92 }}
+                          onClick={() => {
+                            if (active) {
+                              onApply({ ...filters, priceMin: 0, priceMax: 99999 });
+                            } else {
+                              onApply({ ...filters, priceMin: range.min, priceMax: range.max });
+                            }
+                          }}
+                          className={cn(
+                            "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border",
+                            active
+                              ? "border-brand-primary bg-brand-primary text-white"
+                              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          )}
+                        >
+                          {range.label}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -319,8 +337,6 @@ export default function FilterBottomSheet({
   onApply,
   resultCount,
 }: FilterBottomSheetProps) {
-  if (!open) return null;
-
   const availableLines =
     filters.brands.length > 0
       ? filters.brands.flatMap((b) => BRAND_LINES[b] ?? [])
@@ -331,174 +347,191 @@ export default function FilterBottomSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} />
-
-      <div className="relative w-full max-w-md mx-auto bg-white dark:bg-slate-900 rounded-t-3xl overflow-hidden flex flex-col max-h-[90dvh]">
-        <div className="flex h-5 w-full items-center justify-center pt-2">
-          <div className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-700" />
-        </div>
-
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-          <button onClick={onClose} className="p-1">
-            <X className="w-5 h-5 text-slate-600 dark:text-slate-400" />
-          </button>
-          <h2 className="text-base font-bold">Filtros</h2>
-          <button onClick={reset} className="text-brand-primary text-sm font-semibold">
-            Resetar
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-4 pb-32 pt-4 no-scrollbar space-y-6">
-          {/* Marca */}
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Marca</h3>
-            <div className="flex gap-2 flex-wrap">
-              {BRANDS.map((brand) => {
-                const active = filters.brands.includes(brand);
-                return (
-                  <button
-                    key={brand}
-                    onClick={() => {
-                      const newBrands = toggle(filters.brands, brand);
-                      const validLineKeys = newBrands.length > 0
-                        ? newBrands.flatMap((b) => (BRAND_LINES[b] ?? []).map((l) => l.key))
-                        : [];
-                      const validModels = newBrands.length > 0
-                        ? filters.models.filter((m) => validLineKeys.includes(m))
-                        : filters.models;
-                      onApply({ ...filters, brands: newBrands, models: validModels });
-                    }}
-                    className={cn(
-                      "flex h-10 items-center gap-1.5 rounded-full border px-5 text-sm font-bold transition-all",
-                      active
-                        ? "border-2 border-brand-primary bg-brand-primary/5 text-brand-primary"
-                        : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
-                    )}
-                  >
-                    {brand}
-                    {active && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Modelo */}
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Modelo</h3>
-            <div className="flex flex-wrap gap-2">
-              {availableLines.map((line) => {
-                const active = filters.models.includes(line.key);
-                return (
-                  <button
-                    key={line.key}
-                    onClick={() => onApply({ ...filters, models: toggle(filters.models, line.key) })}
-                    className={cn(
-                      "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
-                      active
-                        ? "border-brand-primary bg-brand-primary text-white"
-                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-                    )}
-                  >
-                    {line.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Capacidade */}
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Capacidade</h3>
-            <div className="grid grid-cols-5 gap-2">
-              {STORAGES.map((s) => {
-                const active = filters.storages.includes(s);
-                const [num, unit] = s.match(/^(\d+)(.+)$/)?.slice(1) ?? [s, ""];
-                return (
-                  <button
-                    key={s}
-                    onClick={() => onApply({ ...filters, storages: toggle(filters.storages, s) })}
-                    className={cn(
-                      "h-12 flex flex-col items-center justify-center rounded-xl border text-xs font-bold transition-all",
-                      active
-                        ? "border-2 border-brand-primary bg-brand-primary/5 text-brand-primary"
-                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400"
-                    )}
-                  >
-                    <span>{num}</span>
-                    <span className={cn("text-[9px]", active ? "text-brand-primary/70" : "text-slate-400")}>{unit}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Faixa de preço */}
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Faixa de preço</h3>
-            <div className="flex flex-wrap gap-2">
-              {PRICE_RANGES.map((range) => {
-                const active = filters.priceMin === range.min && filters.priceMax === range.max;
-                return (
-                  <button
-                    key={range.label}
-                    onClick={() => {
-                      if (active) {
-                        onApply({ ...filters, priceMin: 0, priceMax: 99999 });
-                      } else {
-                        onApply({ ...filters, priceMin: range.min, priceMax: range.max });
-                      }
-                    }}
-                    className={cn(
-                      "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
-                      active
-                        ? "border-brand-primary bg-brand-primary text-white"
-                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-                    )}
-                  >
-                    {range.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Condição */}
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Condição</h3>
-            <div className="flex flex-wrap gap-2">
-              {CONDITIONS.map((c) => {
-                const active = filters.conditions.includes(c.key);
-                return (
-                  <button
-                    key={c.key}
-                    onClick={() => onApply({ ...filters, conditions: toggle(filters.conditions, c.key) })}
-                    className={cn(
-                      "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
-                      active
-                        ? "border-brand-primary bg-brand-primary text-white"
-                        : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-                    )}
-                  >
-                    {c.label}
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-
-        <div className="absolute bottom-0 inset-x-0 p-4 pb-8 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800">
-          <button
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-end">
+          <motion.div
+            className="absolute inset-0 bg-black/40"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="w-full h-14 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-brand-primary/20 transition-all active:scale-[0.98]"
+          />
+
+          <motion.div
+            className="relative w-full max-w-md mx-auto bg-white dark:bg-slate-900 rounded-t-3xl overflow-hidden flex flex-col max-h-[90dvh]"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
           >
-            Ver {resultCount} resultado{resultCount !== 1 ? "s" : ""}
-          </button>
+            <div className="flex h-5 w-full items-center justify-center pt-2">
+              <div className="h-1.5 w-12 rounded-full bg-slate-200 dark:bg-slate-700" />
+            </div>
+
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+              <button onClick={onClose} className="p-1">
+                <X className="w-5 h-5 text-slate-600 dark:text-slate-400" />
+              </button>
+              <h2 className="text-base font-bold">Filtros</h2>
+              <button onClick={reset} className="text-brand-primary text-sm font-semibold">
+                Resetar
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-4 pb-32 pt-4 no-scrollbar space-y-6">
+              {/* Marca */}
+              <section>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Marca</h3>
+                <div className="flex gap-2 flex-wrap">
+                  {BRANDS.map((brand) => {
+                    const active = filters.brands.includes(brand);
+                    return (
+                      <button
+                        key={brand}
+                        onClick={() => {
+                          const newBrands = toggle(filters.brands, brand);
+                          const validLineKeys = newBrands.length > 0
+                            ? newBrands.flatMap((b) => (BRAND_LINES[b] ?? []).map((l) => l.key))
+                            : [];
+                          const validModels = newBrands.length > 0
+                            ? filters.models.filter((m) => validLineKeys.includes(m))
+                            : filters.models;
+                          onApply({ ...filters, brands: newBrands, models: validModels });
+                        }}
+                        className={cn(
+                          "flex h-10 items-center gap-1.5 rounded-full border px-5 text-sm font-bold transition-all",
+                          active
+                            ? "border-2 border-brand-primary bg-brand-primary/5 text-brand-primary"
+                            : "border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                        )}
+                      >
+                        {brand}
+                        {active && <Check className="w-3.5 h-3.5" strokeWidth={3} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Modelo */}
+              <section>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Modelo</h3>
+                <div className="flex flex-wrap gap-2">
+                  {availableLines.map((line) => {
+                    const active = filters.models.includes(line.key);
+                    return (
+                      <button
+                        key={line.key}
+                        onClick={() => onApply({ ...filters, models: toggle(filters.models, line.key) })}
+                        className={cn(
+                          "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
+                          active
+                            ? "border-brand-primary bg-brand-primary text-white"
+                            : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                        )}
+                      >
+                        {line.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Capacidade */}
+              <section>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Capacidade</h3>
+                <div className="grid grid-cols-5 gap-2">
+                  {STORAGES.map((s) => {
+                    const active = filters.storages.includes(s);
+                    const [num, unit] = s.match(/^(\d+)(.+)$/)?.slice(1) ?? [s, ""];
+                    return (
+                      <button
+                        key={s}
+                        onClick={() => onApply({ ...filters, storages: toggle(filters.storages, s) })}
+                        className={cn(
+                          "h-12 flex flex-col items-center justify-center rounded-xl border text-xs font-bold transition-all",
+                          active
+                            ? "border-2 border-brand-primary bg-brand-primary/5 text-brand-primary"
+                            : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-400"
+                        )}
+                      >
+                        <span>{num}</span>
+                        <span className={cn("text-[9px]", active ? "text-brand-primary/70" : "text-slate-400")}>{unit}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Faixa de preço */}
+              <section>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Faixa de preço</h3>
+                <div className="flex flex-wrap gap-2">
+                  {PRICE_RANGES.map((range) => {
+                    const active = filters.priceMin === range.min && filters.priceMax === range.max;
+                    return (
+                      <button
+                        key={range.label}
+                        onClick={() => {
+                          if (active) {
+                            onApply({ ...filters, priceMin: 0, priceMax: 99999 });
+                          } else {
+                            onApply({ ...filters, priceMin: range.min, priceMax: range.max });
+                          }
+                        }}
+                        className={cn(
+                          "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
+                          active
+                            ? "border-brand-primary bg-brand-primary text-white"
+                            : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                        )}
+                      >
+                        {range.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Condição */}
+              <section>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Condição</h3>
+                <div className="flex flex-wrap gap-2">
+                  {CONDITIONS.map((c) => {
+                    const active = filters.conditions.includes(c.key);
+                    return (
+                      <button
+                        key={c.key}
+                        onClick={() => onApply({ ...filters, conditions: toggle(filters.conditions, c.key) })}
+                        className={cn(
+                          "px-4 py-2 rounded-full border text-sm font-semibold transition-all",
+                          active
+                            ? "border-brand-primary bg-brand-primary text-white"
+                            : "border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                        )}
+                      >
+                        {c.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+
+            <div className="absolute bottom-0 inset-x-0 p-4 pb-8 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800">
+              <button
+                onClick={onClose}
+                className="w-full h-14 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-brand-primary/20 transition-all active:scale-[0.98]"
+              >
+                Ver {resultCount} resultado{resultCount !== 1 ? "s" : ""}
+              </button>
+            </div>
+          </motion.div>
         </div>
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   );
 }
 

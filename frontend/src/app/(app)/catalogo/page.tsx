@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useCallback } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import SearchBar from "@/components/catalog/SearchBar";
 import ProductCard from "@/components/catalog/ProductCard";
 import FilterBottomSheet, {
@@ -29,6 +30,7 @@ export default function CatalogoPage() {
     const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
     const [filterOpen, setFilterOpen] = useState(false);
     const [selected, setSelected] = useState<Product | null>(null);
+    const prefersReduced = useReducedMotion();
 
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
@@ -157,15 +159,35 @@ export default function CatalogoPage() {
                     </div>
                 ) : (
                     <>
-                        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {paged.map((product) => (
-                                <ProductCard
-                                    key={product.id}
-                                    product={product}
-                                    onClick={() => setSelected(product)}
-                                />
-                            ))}
-                        </div>
+                        <AnimatePresence mode="wait">
+                            <motion.div
+                                key={currentPage}
+                                initial={prefersReduced ? {} : { opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={prefersReduced ? {} : { opacity: 0 }}
+                                transition={{ duration: 0.2 }}
+                                className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                            >
+                                {paged.map((product, i) => (
+                                    <motion.div
+                                        key={product.id}
+                                        initial={prefersReduced ? {} : { opacity: 0, y: 14 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true, margin: "-24px" }}
+                                        transition={{
+                                            duration: 0.3,
+                                            delay: Math.min(i % 8, 5) * 0.04,
+                                            ease: [0.22, 1, 0.36, 1],
+                                        }}
+                                    >
+                                        <ProductCard
+                                            product={product}
+                                            onClick={() => setSelected(product)}
+                                        />
+                                    </motion.div>
+                                ))}
+                            </motion.div>
+                        </AnimatePresence>
 
                         {/* Pagination */}
                         {totalPages > 1 && (

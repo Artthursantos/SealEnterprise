@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Store,
   ShoppingCart,
+  ClipboardList,
   User,
 } from "lucide-react";
 import { useCartStore } from "@/store/cartStore";
@@ -15,11 +16,13 @@ const tabs = [
   { href: "/dashboard", label: "Início", Icon: LayoutDashboard },
   { href: "/catalogo", label: "Catálogo", Icon: Store },
   { href: "/carrinho", label: "Carrinho", Icon: ShoppingCart },
+  { href: "/pedidos", label: "Pedidos", Icon: ClipboardList },
   { href: "/perfil", label: "Perfil", Icon: User },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const totalItems = useCartStore((s) => s.totalItems);
 
   return (
@@ -30,6 +33,8 @@ export default function BottomNav() {
           <Link
             key={href}
             href={href}
+            onMouseEnter={() => router.prefetch(href)}
+            onTouchStart={() => router.prefetch(href)}
             className={cn(
               "flex flex-col items-center gap-1 transition-colors",
               isActive ? "text-brand-primary" : "text-slate-300 hover:text-brand-primary"

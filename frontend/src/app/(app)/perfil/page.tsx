@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
+
 import {
     Bell,
     ChevronRight,
@@ -79,6 +81,7 @@ function SettingsRow({ Icon, label, description, danger = false, onClick }: Sett
 
 export default function PerfilPage() {
     const router = useRouter();
+    const prefersReduced = useReducedMotion();
     const user = useAuthStore((s) => s.user);
     const signOut = useAuthStore((s) => s.signOut);
 
@@ -99,7 +102,12 @@ export default function PerfilPage() {
     return (
         <div className="min-h-screen bg-brand-bg-light dark:bg-slate-950 pb-28 md:max-w-2xl md:mx-auto md:pb-12">
             {/* Hero do perfil */}
-            <div className="bg-white dark:bg-slate-900 px-5 pt-8 pb-6 flex flex-col items-center text-center gap-3 shadow-card md:rounded-2xl md:mt-6 md:mx-4">
+            <motion.div
+                initial={prefersReduced ? {} : { opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                className="bg-white dark:bg-slate-900 px-5 pt-8 pb-6 flex flex-col items-center text-center gap-3 shadow-card md:rounded-2xl md:mt-6 md:mx-4"
+            >
                 <Avatar name={user.name} />
                 <div>
                     <h1 className="text-xl font-black text-slate-900 dark:text-white leading-tight">
@@ -121,10 +129,15 @@ export default function PerfilPage() {
                         </span>
                     </div>
                 </div>
-            </div>
+            </motion.div>
 
             {/* Seção: Conta */}
-            <div className="mt-5 px-4">
+            <motion.div
+                initial={prefersReduced ? {} : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.1 }}
+                className="mt-5 px-4"
+            >
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
                     Conta
                 </p>
@@ -145,10 +158,15 @@ export default function PerfilPage() {
                         description="Senha e autenticação"
                     />
                 </div>
-            </div>
+            </motion.div>
 
             {/* Seção: Suporte */}
-            <div className="mt-5 px-4">
+            <motion.div
+                initial={prefersReduced ? {} : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.2 }}
+                className="mt-5 px-4"
+            >
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1">
                     Suporte
                 </p>
@@ -164,10 +182,15 @@ export default function PerfilPage() {
                         description="v1.0.0"
                     />
                 </div>
-            </div>
+            </motion.div>
 
             {/* Logout */}
-            <div className="mt-5 px-4">
+            <motion.div
+                initial={prefersReduced ? {} : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.3 }}
+                className="mt-5 px-4"
+            >
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-card overflow-hidden">
                     <SettingsRow
                         Icon={LogOut}
@@ -176,7 +199,7 @@ export default function PerfilPage() {
                         onClick={handleSignOut}
                     />
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 }

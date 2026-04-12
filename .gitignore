@@ -13,6 +13,7 @@ frontend/next-env.d.ts
 # ─── Environment ─────────────────────────────────────────
 frontend/.env*.local
 .env*.local
+mcp-settings.json
 
 # ─── Vercel ──────────────────────────────────────────────
 .vercel
@@ -33,3 +34,5 @@ frontend/.yarn/install-state.gz
 frontend/coverage/
 
 PROMPT.md
+CLAUDE.md
+SKILL.md
