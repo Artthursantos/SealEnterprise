@@ -171,7 +171,7 @@ export default function CarrinhoPage() {
             </div>
 
             {/* Sticky footer */}
-            <div className="fixed bottom-16 left-0 right-0 z-20 px-4 pb-2 md:static md:bottom-auto md:mt-6 md:px-8 md:pb-4">
+            <div className="fixed bottom-14 left-0 right-0 z-20 px-4 pb-2 md:static md:bottom-auto md:mt-6 md:px-8 md:pb-4">
                 <div className="bg-white dark:bg-slate-900 rounded-2xl shadow-premium px-4 py-3 max-w-lg mx-auto md:max-w-none">
                     <div className="flex items-center justify-between mb-3">
                         <span className="text-sm text-slate-500 font-medium">Total</span>

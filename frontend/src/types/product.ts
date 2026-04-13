@@ -13,6 +13,7 @@ export interface Product {
     color?: string;
     condition: ProductCondition;
     price: number;
+    previousPrice: number | null;
     stock: number;
     imageUrl: string | null;
     specs?: {

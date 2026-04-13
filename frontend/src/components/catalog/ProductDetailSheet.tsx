@@ -1,6 +1,6 @@
 "use client";
 
-import { X, BatteryCharging, Monitor, Camera, ShoppingCart, Award, Shield, BadgeCheck } from "lucide-react";
+import { X, BatteryCharging, Monitor, Camera, ShoppingCart, Award, Shield, BadgeCheck, Smartphone } from "lucide-react";
 import { Product } from "@/types/product";
 import { conditionLabel } from "@/components/catalog/FilterBottomSheet";
 import { cn } from "@/lib/utils";
@@ -34,14 +34,17 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
   const addItem = useCartStore((s) => s.addItem);
   const [detail, setDetail] = useState<Product | null>(null);
   const [ordering, setOrdering] = useState(false);
+  const [imgSheetError, setImgSheetError] = useState(false);
 
   // Fetch enriched detail when the sheet opens
   useEffect(() => {
     if (!open || !product) {
       setDetail(null);
+      setImgSheetError(false);
       return;
     }
     setDetail(product); // show immediately with list data
+    setImgSheetError(false);
     fetchProductById(product.id)
       .then((full) => { if (full) setDetail(full); })
       .catch(() => {/* keep list data on error */ });
@@ -114,11 +117,13 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
           {/* Image */}
           <div className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory gap-3 px-4 py-4">
             <div className="min-w-[85%] snap-center aspect-square rounded-xl bg-white dark:bg-slate-800 overflow-hidden flex items-center justify-center p-6">
-              {p.imageUrl ? (
+              {p.imageUrl && !imgSheetError ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.imageUrl} alt={p.name} className="w-full h-full object-contain" />
+                <img src={p.imageUrl} alt={p.name} onError={() => setImgSheetError(true)} className="w-full h-full object-contain" />
               ) : (
-                <div className="w-full h-full bg-slate-200 dark:bg-slate-700 rounded-xl" />
+                <div className="w-full h-full flex items-center justify-center opacity-20">
+                  <Smartphone className="w-16 h-16 text-slate-400" />
+                </div>
               )}
             </div>
           </div>
@@ -255,9 +260,24 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
           <div className="px-4 pt-4 pb-2">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-slate-900 dark:text-white">Preço</h3>
-              <span className="text-brand-primary text-2xl font-black">
-                {p.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
-              </span>
+              <div className="text-right">
+                {p.previousPrice != null && p.previousPrice > p.price && (
+                  <div className="flex items-center justify-end gap-2 mb-0.5">
+                    <span className="text-slate-400 text-sm line-through">
+                      {p.previousPrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                    </span>
+                    <span className="bg-emerald-500/10 text-emerald-600 text-[11px] font-bold px-2 py-0.5 rounded-lg">
+                      -{Math.round(((p.previousPrice - p.price) / p.previousPrice) * 100)}%
+                    </span>
+                  </div>
+                )}
+                <span className={cn(
+                  "text-2xl font-black",
+                  p.previousPrice != null && p.previousPrice > p.price ? "text-emerald-600" : "text-brand-primary"
+                )}>
+                  {p.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                </span>
+              </div>
             </div>
             {p.stock <= 10 && p.stock > 0 && (
               <p className="text-amber-600 text-xs font-bold mt-1">⚠ Apenas {p.stock} em estoque</p>
@@ -272,7 +292,7 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
         </div>
 
         {/* Sticky footer */}
-        <div className="absolute bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 p-4 pb-8 shadow-[0_-10px_20px_rgba(0,0,0,0.06)] flex flex-col gap-3">
+        <div className="absolute bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_20px_rgba(0,0,0,0.06)] flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
             <span className="text-slate-500 text-sm font-medium">Total Estimado</span>
             <span className="text-slate-900 dark:text-white text-xl font-black">{formatBRL(totalEstimated)}</span>

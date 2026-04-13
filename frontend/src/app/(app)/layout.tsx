@@ -13,7 +13,7 @@ export default function AppLayout({
             <Sidebar />
 
             {/* Content column */}
-            <div className="flex flex-col min-h-screen max-w-md mx-auto md:max-w-none md:ml-60 pb-20 md:pb-0">
+            <div className="flex flex-col min-h-screen md:ml-60 pb-16 md:pb-0">
                 <MobileHeader />
                 <main className="flex-1">{children}</main>
                 <BottomNav />

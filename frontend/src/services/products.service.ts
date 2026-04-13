@@ -30,6 +30,7 @@ function mapRow(row: Record<string, unknown>): Product {
         color: row.color as string | undefined,
         condition: row.condition as Product["condition"],
         price: Number(row.price),
+        previousPrice: row.previous_price != null ? Number(row.previous_price) : null,
         stock: Number(row.stock),
         imageUrl,
         specs: row.specs as Product["specs"],
@@ -92,4 +93,30 @@ export async function fetchFeaturedProducts(limit = 6): Promise<Product[]> {
 
     if (error) throw new Error(error.message);
     return (data ?? []).map(mapRow);
+}
+
+/** Products whose price dropped (previous_price > price), sorted by biggest discount */
+export async function fetchDeals(limit = 10): Promise<Product[]> {
+    const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .eq("condition", "novo")
+        .gt("stock", 0)
+        .not("previous_price", "is", null)
+        .order("updated_at", { ascending: false })
+        .limit(50);
+
+    if (error) throw new Error(error.message);
+
+    const mapped = (data ?? []).map(mapRow);
+    // Filter only price drops and sort by discount %
+    return mapped
+        .filter((p) => p.previousPrice !== null && p.previousPrice > p.price)
+        .sort((a, b) => {
+            const discA = ((a.previousPrice! - a.price) / a.previousPrice!) * 100;
+            const discB = ((b.previousPrice! - b.price) / b.previousPrice!) * 100;
+            return discB - discA;
+        })
+        .slice(0, limit);
 }

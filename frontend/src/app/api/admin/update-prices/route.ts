@@ -659,7 +659,7 @@ export async function POST(request: NextRequest) {
             // Update price
             const { error: updateError } = await serviceClient
               .from("products")
-              .update({ price: applyMarkup(preco), updated_at: new Date().toISOString() })
+              .update({ previous_price: oldPrice, price: applyMarkup(preco), updated_at: new Date().toISOString() })
               .eq("id", dbProduct.id);
 
             if (updateError) throw updateError;
@@ -793,7 +793,7 @@ export async function POST(request: NextRequest) {
             // Update ALL color variants at once
             const { error: updateError } = await serviceClient
               .from("products")
-              .update({ price: applyMarkup(preco), updated_at: new Date().toISOString() })
+              .update({ previous_price: oldPrice, price: applyMarkup(preco), updated_at: new Date().toISOString() })
               .in("id", group.allIds);
 
             if (updateError) throw updateError;

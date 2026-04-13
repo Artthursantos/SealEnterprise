@@ -145,6 +145,7 @@ export type Database = {
                     is_active: boolean
                     model: string
                     name: string
+                    previous_price: number | null
                     price: number
                     sku: string
                     specs: Json | null
@@ -165,6 +166,7 @@ export type Database = {
                     is_active?: boolean
                     model: string
                     name: string
+                    previous_price?: number | null
                     price: number
                     sku: string
                     specs?: Json | null
@@ -185,6 +187,7 @@ export type Database = {
                     is_active?: boolean
                     model?: string
                     name?: string
+                    previous_price?: number | null
                     price?: number
                     sku?: string
                     specs?: Json | null

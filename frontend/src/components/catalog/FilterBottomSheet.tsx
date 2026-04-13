@@ -32,6 +32,13 @@ const BRAND_LINES: Record<string, ProductLine[]> = {
     { key: "moto-edge", label: "Moto Edge" },
     { key: "moto-g", label: "Moto G" },
   ],
+  Xiaomi: [
+    { key: "xiaomi-15t", label: "Xiaomi 15T" },
+    { key: "xiaomi-15", label: "Xiaomi 15" },
+    { key: "xiaomi-14t", label: "Xiaomi 14T" },
+    { key: "redmi", label: "Redmi" },
+    { key: "poco", label: "Poco" },
+  ],
 };
 
 const LINE_MATCHERS: Record<string, (model: string) => boolean> = {
@@ -48,6 +55,11 @@ const LINE_MATCHERS: Record<string, (model: string) => boolean> = {
   flip: (m) => /flip/i.test(m),
   "moto-edge": (m) => /^moto edge/i.test(m),
   "moto-g": (m) => /^moto g/i.test(m),
+  "xiaomi-15t": (m) => /^xiaomi 15t/i.test(m),
+  "xiaomi-15": (m) => /^xiaomi 15\b/i.test(m),
+  "xiaomi-14t": (m) => /^xiaomi 14t/i.test(m),
+  redmi: (m) => /^redmi/i.test(m),
+  poco: (m) => /^poco/i.test(m),
 };
 
 export function matchesModelFilter(model: string, selectedLines: string[]): boolean {
@@ -520,7 +532,7 @@ export default function FilterBottomSheet({
               </section>
             </div>
 
-            <div className="absolute bottom-0 inset-x-0 p-4 pb-8 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800">
+            <div className="absolute bottom-0 inset-x-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800">
               <button
                 onClick={onClose}
                 className="w-full h-14 bg-brand-primary hover:bg-brand-primary-hover text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-brand-primary/20 transition-all active:scale-[0.98]"

@@ -12,6 +12,7 @@ import {
   ChevronRight,
   Menu,
   X,
+  ClipboardList,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/authStore";
@@ -19,6 +20,7 @@ import { useState } from "react";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
   { href: "/admin/usuarios", label: "Usuários", icon: Users },
   { href: "/admin/precos", label: "Atualizar Preços", icon: DollarSign },
 ];

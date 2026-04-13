@@ -26,7 +26,7 @@ export default function BottomNav() {
   const totalItems = useCartStore((s) => s.totalItems);
 
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/80 backdrop-blur-2xl border-t border-slate-100 px-6 pt-3 pb-8 flex justify-between items-center z-50 md:hidden">
+    <nav className="fixed bottom-0 inset-x-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-100 dark:border-slate-800 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-around items-center z-50 md:hidden">
       {tabs.map(({ href, label, Icon }) => {
         const isActive = pathname.startsWith(href);
         return (
@@ -36,26 +36,24 @@ export default function BottomNav() {
             onMouseEnter={() => router.prefetch(href)}
             onTouchStart={() => router.prefetch(href)}
             className={cn(
-              "flex flex-col items-center gap-1 transition-colors",
-              isActive ? "text-brand-primary" : "text-slate-300 hover:text-brand-primary"
+              "flex flex-col items-center gap-0.5 transition-colors min-w-0 px-2 py-1",
+              isActive ? "text-brand-primary" : "text-slate-400 active:text-brand-primary"
             )}
           >
             <div className="relative">
-              <Icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 1.5} />
+              <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 1.5} />
               {href === "/carrinho" && totalItems > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 bg-brand-primary text-white text-[9px] font-black rounded-full flex items-center justify-center px-0.5">
+                <span className="absolute -top-1.5 -right-2 min-w-[16px] h-4 bg-brand-primary text-white text-[9px] font-black rounded-full flex items-center justify-center px-0.5">
                   {totalItems > 99 ? "99+" : totalItems}
                 </span>
               )}
             </div>
-            <span className="text-[10px] font-black uppercase tracking-tighter leading-none">
+            <span className="text-[10px] font-bold leading-none">
               {label}
             </span>
           </Link>
         );
       })}
-      {/* iOS home indicator */}
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-32 h-1.5 bg-slate-200 rounded-full" />
     </nav>
   );
 }
