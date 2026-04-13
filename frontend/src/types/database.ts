@@ -135,9 +135,11 @@ export type Database = {
                 Row: {
                     brand: string
                     category: string
+                    codigo: string | null
                     color: string | null
                     condition: string
                     created_at: string | null
+                    fornecedor: string | null
                     id: string
                     image_url: string | null
                     is_active: boolean
@@ -153,9 +155,11 @@ export type Database = {
                 Insert: {
                     brand: string
                     category: string
+                    codigo?: string | null
                     color?: string | null
                     condition?: string
                     created_at?: string | null
+                    fornecedor?: string | null
                     id?: string
                     image_url?: string | null
                     is_active?: boolean
@@ -171,9 +175,11 @@ export type Database = {
                 Update: {
                     brand?: string
                     category?: string
+                    codigo?: string | null
                     color?: string | null
                     condition?: string
                     created_at?: string | null
+                    fornecedor?: string | null
                     id?: string
                     image_url?: string | null
                     is_active?: boolean
@@ -195,6 +201,7 @@ export type Database = {
                     id: string
                     name: string
                     phone: string | null
+                    role: string
                 }
                 Insert: {
                     company?: string | null
@@ -202,6 +209,7 @@ export type Database = {
                     id: string
                     name: string
                     phone?: string | null
+                    role?: string
                 }
                 Update: {
                     company?: string | null
@@ -209,6 +217,7 @@ export type Database = {
                     id?: string
                     name?: string
                     phone?: string | null
+                    role?: string
                 }
                 Relationships: []
             }

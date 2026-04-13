@@ -59,6 +59,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
                 name: profileData.name,
                 company: profileData.company ?? undefined,
                 phone: profileData.phone ?? undefined,
+                role: profileData.role ?? "user",
                 createdAt: profileData.created_at ?? "",
             }
             : null;
@@ -97,6 +98,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
                 name: profileData.name,
                 company: profileData.company ?? undefined,
                 phone: profileData.phone ?? undefined,
+                role: profileData.role ?? "user",
                 createdAt: profileData.created_at ?? "",
             }
             : null;
@@ -146,6 +148,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
                     name: profileData.name,
                     company: profileData.company ?? undefined,
                     phone: profileData.phone ?? undefined,
+                    role: profileData.role ?? "user",
                     createdAt: profileData.created_at ?? "",
                 }
                 : null;

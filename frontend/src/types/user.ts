@@ -3,5 +3,6 @@ export interface UserProfile {
     name: string;
     company?: string;
     phone?: string;
+    role: string;
     createdAt: string;
 }

@@ -34,13 +34,28 @@ export async function updateSession(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     // Rotas protegidas — redireciona para /login se não autenticado
-    const protectedPaths = ["/dashboard", "/catalogo", "/carrinho", "/pedidos", "/perfil"];
+    const protectedPaths = ["/dashboard", "/catalogo", "/carrinho", "/pedidos", "/perfil", "/admin"];
     const isProtected = protectedPaths.some((p) => pathname.startsWith(p));
 
     if (isProtected && !user) {
         const url = request.nextUrl.clone();
         url.pathname = "/login";
         return NextResponse.redirect(url);
+    }
+
+    // Admin routes — verifica role = 'admin' no banco
+    if (pathname.startsWith("/admin") && user) {
+        const { data: profile } = await supabase
+            .from("profiles")
+            .select("role")
+            .eq("id", user.id)
+            .single();
+
+        if (!profile || profile.role !== "admin") {
+            const url = request.nextUrl.clone();
+            url.pathname = "/login";
+            return NextResponse.redirect(url);
+        }
     }
 
     // Se já autenticado, não deixa acessar login/registro
