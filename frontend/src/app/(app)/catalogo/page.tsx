@@ -8,6 +8,7 @@ import FilterBottomSheet, {
     InlineFilterBar,
     type FilterState,
     matchesModelFilter,
+    getBrandMatches,
 } from "@/components/catalog/FilterBottomSheet";
 import ProductDetailSheet from "@/components/catalog/ProductDetailSheet";
 import { fetchProducts } from "@/services/products.service";
@@ -77,7 +78,10 @@ export default function CatalogoPage() {
     // Apply client-side filters (brand / model / storage / condition) + priority sort
     const filtered = useMemo(() => {
         const result = products.filter((p) => {
-            if (filters.brands.length && !filters.brands.includes(p.brand)) return false;
+            if (filters.brands.length) {
+                const matchBrands = getBrandMatches(filters.brands);
+                if (!matchBrands.includes(p.brand)) return false;
+            }
             if (!matchesModelFilter(p.model, filters.models)) return false;
             if (filters.storages.length && !filters.storages.includes(p.storage ?? "")) return false;
             if (filters.conditions.length && !filters.conditions.includes(p.condition)) return false;

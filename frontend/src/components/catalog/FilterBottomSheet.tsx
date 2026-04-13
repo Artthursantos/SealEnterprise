@@ -34,12 +34,21 @@ const BRAND_LINES: Record<string, ProductLine[]> = {
   ],
   Xiaomi: [
     { key: "xiaomi-15t", label: "Xiaomi 15T" },
-    { key: "xiaomi-15", label: "Xiaomi 15" },
-    { key: "xiaomi-14t", label: "Xiaomi 14T" },
+    { key: "redmi-note", label: "Redmi Note" },
     { key: "redmi", label: "Redmi" },
+    { key: "redmi-pad", label: "Redmi Pad" },
     { key: "poco", label: "Poco" },
   ],
 };
+
+/** Brands whose DB `brand` column differs from the UI pill label */
+export const BRAND_ALIASES: Record<string, string[]> = {
+  Xiaomi: ["Xiaomi", "POCO"],
+};
+
+export function getBrandMatches(selectedBrands: string[]): string[] {
+  return selectedBrands.flatMap((b) => BRAND_ALIASES[b] ?? [b]);
+}
 
 const LINE_MATCHERS: Record<string, (model: string) => boolean> = {
   iphone: (m) => /^iphone/i.test(m),
@@ -56,9 +65,9 @@ const LINE_MATCHERS: Record<string, (model: string) => boolean> = {
   "moto-edge": (m) => /^moto edge/i.test(m),
   "moto-g": (m) => /^moto g/i.test(m),
   "xiaomi-15t": (m) => /^xiaomi 15t/i.test(m),
-  "xiaomi-15": (m) => /^xiaomi 15\b/i.test(m),
-  "xiaomi-14t": (m) => /^xiaomi 14t/i.test(m),
-  redmi: (m) => /^redmi/i.test(m),
+  "redmi-note": (m) => /^redmi note/i.test(m),
+  redmi: (m) => /^redmi(?! (note|pad))/i.test(m),
+  "redmi-pad": (m) => /^redmi pad/i.test(m),
   poco: (m) => /^poco/i.test(m),
 };
 

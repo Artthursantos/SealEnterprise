@@ -17,8 +17,34 @@ export interface CreateOrderInput {
     notes?: string;
 }
 
+export function buildOrderWhatsAppUrl(order: {
+    id: string;
+    totalPrice: number;
+    items: { productName: string; quantity: number; unitPrice: number }[];
+}): string {
+    const itemLines = order.items
+        .map(
+            (i) =>
+                `▪ ${i.productName} x${i.quantity} — R$ ${(i.unitPrice * i.quantity).toLocaleString("pt-BR", { minimumFractionDigits: 2 })}`
+        )
+        .join("\n");
+
+    const message = [
+        `Olá! Gostaria de finalizar meu pedido:`,
+        ``,
+        itemLines,
+        ``,
+        `*Total: R$ ${order.totalPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}*`,
+        ``,
+        `Pedido nº ${order.id.slice(0, 8).toUpperCase()}`,
+    ].join("\n");
+
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
 export async function createOrder(
-    input: CreateOrderInput
+    input: CreateOrderInput,
+    options?: { clearCartAfter?: boolean }
 ): Promise<{ order: Order; waUrl: string }> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) throw new Error("Não autenticado");
@@ -46,45 +72,65 @@ export async function createOrder(
     const { error: itemsError } = await supabase.from("order_items").insert(orderItems);
     if (itemsError) throw new Error(itemsError.message);
 
-    await clearCart();
+    if (options?.clearCartAfter !== false) {
+        await clearCart();
+    }
 
-    const itemLines = input.items
-        .map(
-            (i) =>
-                `▪ ${i.productName} x${i.quantity} — R$ ${(i.unitPrice * i.quantity).toLocaleString("pt-BR", { minimumFractionDigits: 2 })
-                }`
+    const mappedOrder: Order = {
+        id: order.id,
+        status: order.status as OrderStatus,
+        totalPrice: Number(order.total_price),
+        notes: order.notes ?? undefined,
+        items: input.items.map((i, idx) => ({
+            id: orderItems[idx].order_id,
+            productId: i.productId,
+            productName: i.productName,
+            productSku: i.sku,
+            quantity: i.quantity,
+            unitPrice: i.unitPrice,
+        })),
+        createdAt: order.created_at ?? new Date().toISOString(),
+    };
+
+    const waUrl = buildOrderWhatsAppUrl(mappedOrder);
+
+    return { order: mappedOrder, waUrl };
+}
+
+export async function fetchOrderById(orderId: string): Promise<Order | null> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+
+    const { data, error } = await supabase
+        .from("orders")
+        .select(
+            `id, status, total_price, notes, created_at,
+       order_items(id, product_id, quantity, unit_price, products(name, sku))`
         )
-        .join("\n");
+        .eq("id", orderId)
+        .eq("profile_id", user.id)
+        .single();
 
-    const message = [
-        `Olá! Gostaria de finalizar meu pedido:`,
-        ``,
-        itemLines,
-        ``,
-        `*Total: R$ ${totalPrice.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}*`,
-        ``,
-        `Pedido nº ${order.id.slice(0, 8).toUpperCase()}`,
-    ].join("\n");
-
-    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    if (error || !data) return null;
 
     return {
-        order: {
-            id: order.id,
-            status: order.status as OrderStatus,
-            totalPrice: Number(order.total_price),
-            notes: order.notes ?? undefined,
-            items: input.items.map((i, idx) => ({
-                id: orderItems[idx].order_id,
-                productId: i.productId,
-                productName: i.productName,
-                productSku: i.sku,
-                quantity: i.quantity,
-                unitPrice: i.unitPrice,
-            })),
-            createdAt: order.created_at ?? new Date().toISOString(),
-        },
-        waUrl,
+        id: data.id as string,
+        status: data.status as OrderStatus,
+        totalPrice: Number(data.total_price),
+        notes: data.notes ?? undefined,
+        createdAt: data.created_at as string,
+        items: ((data.order_items as unknown[]) ?? []).map((item) => {
+            const it = item as Record<string, unknown>;
+            const product = it.products as Record<string, unknown>;
+            return {
+                id: it.id as string,
+                productId: it.product_id as string,
+                productName: (product?.name as string) ?? "Produto",
+                productSku: (product?.sku as string) ?? "",
+                quantity: Number(it.quantity),
+                unitPrice: Number(it.unit_price),
+            };
+        }),
     };
 }
 

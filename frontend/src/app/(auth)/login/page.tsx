@@ -33,7 +33,8 @@ export default function LoginPage() {
         const { error: err } = await signIn(email, password);
         setLoading(false);
         if (err) { setError(err); return; }
-        router.replace("/dashboard");
+        const profile = useAuthStore.getState().profile;
+        router.replace(profile?.role === "admin" ? "/admin" : "/dashboard");
     }
 
     return (

@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Seal Store | Smartphones e Eletrônicos",
+  title: "Seal Enterprise | Smartphones e Eletrônicos",
   description:
     "Os melhores smartphones e eletrônicos com preços imbatíveis. Compre pelo WhatsApp de forma rápida e segura.",
 };

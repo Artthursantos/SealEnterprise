@@ -1,4 +1,4 @@
-export type ProductCategory = "iphones" | "samsung" | "macbooks" | "acessorios";
+export type ProductCategory = string;
 
 export type ProductCondition = "novo" | "seminovo_ouro" | "seminovo_prata" | "seminovo_bat70";
 
