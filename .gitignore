@@ -4,6 +4,7 @@ frontend/out/
 frontend/build/
 
 # ─── Dependencies ────────────────────────────────────────
+node_modules/
 frontend/node_modules/
 
 # ─── TypeScript ──────────────────────────────────────────
