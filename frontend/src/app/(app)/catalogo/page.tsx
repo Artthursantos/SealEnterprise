@@ -26,6 +26,13 @@ const DEFAULT_FILTERS: FilterState = {
 
 const PAGE_SIZE = 40;
 
+const CONDITION_PRIORITY: Record<string, number> = {
+    novo: 0,
+    seminovo_ouro: 1,
+    seminovo_prata: 2,
+    seminovo_bat70: 3,
+};
+
 export default function CatalogoPage() {
     const [search, setSearch] = useState("");
     const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
@@ -68,13 +75,6 @@ export default function CatalogoPage() {
         setPage(0);
     }, [filters, search]);
 
-    const CONDITION_PRIORITY: Record<string, number> = {
-        novo: 0,
-        seminovo_ouro: 1,
-        seminovo_prata: 2,
-        seminovo_bat70: 3,
-    };
-
     // Apply client-side filters (brand / model / storage / condition) + priority sort
     const filtered = useMemo(() => {
         const result = products.filter((p) => {
@@ -98,7 +98,9 @@ export default function CatalogoPage() {
             const condB = CONDITION_PRIORITY[b.condition] ?? 99;
             if (condA !== condB) return condA - condB;
             // 3. Price descending (premium first)
-            return b.price - a.price;
+            const priceA = a.price ?? -1;
+            const priceB = b.price ?? -1;
+            return priceB - priceA;
         });
     }, [products, filters.brands, filters.models, filters.storages, filters.conditions]);
 

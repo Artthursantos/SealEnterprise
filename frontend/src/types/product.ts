@@ -12,7 +12,7 @@ export interface Product {
     storage?: string;
     color?: string;
     condition: ProductCondition;
-    price: number;
+    price: number | null;
     previousPrice: number | null;
     stock: number;
     imageUrl: string | null;

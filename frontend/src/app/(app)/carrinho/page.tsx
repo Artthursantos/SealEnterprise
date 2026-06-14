@@ -39,6 +39,7 @@ export default function CarrinhoPage() {
     const { items, totalAmount, totalItems, loading, synced, loadCart, updateQty, removeItem } =
         useCartStore();
     const [submitting, setSubmitting] = useState(false);
+    const hasMissingPrice = items.some((i) => i.product.price == null);
 
     useEffect(() => {
         if (!synced) loadCart();
@@ -76,6 +77,10 @@ export default function CarrinhoPage() {
     }
 
     async function handleFinalize() {
+        if (hasMissingPrice) {
+            alert("Alguns itens estão sem preço (aguardando aprovação ou tabela por UF). Remova-os do carrinho para finalizar.");
+            return;
+        }
         setSubmitting(true);
         try {
             const { order } = await createOrder({
@@ -83,7 +88,7 @@ export default function CarrinhoPage() {
                     productId: i.productId,
                     productName: i.product.name,
                     quantity: i.quantity,
-                    unitPrice: i.product.price,
+                    unitPrice: i.product.price!,
                     sku: i.product.sku,
                 })),
             });
@@ -139,7 +144,7 @@ export default function CarrinhoPage() {
                                         {item.product.name}
                                     </p>
                                     <p className="text-xs text-slate-400 mt-0.5">
-                                        {formatBRL(item.product.price)} / un.
+                                        {item.product.price != null ? formatBRL(item.product.price) : "—"} / un.
                                     </p>
                                     {item.product.stock > 0 && item.product.stock < 5 && (
                                         <span className="inline-block mt-1 text-[10px] font-semibold text-amber-600 bg-amber-50 dark:bg-amber-900/30 dark:text-amber-400 px-1.5 py-0.5 rounded-full">
@@ -163,7 +168,7 @@ export default function CarrinhoPage() {
                                     max={item.product.stock > 0 ? item.product.stock : 99}
                                 />
                                 <span className="text-base font-black text-slate-900 dark:text-white">
-                                    {formatBRL(item.product.price * item.quantity)}
+                                    {item.product.price != null ? formatBRL(item.product.price * item.quantity) : "—"}
                                 </span>
                             </div>
                         </motion.div>
@@ -182,7 +187,7 @@ export default function CarrinhoPage() {
                     </div>
                     <button
                         onClick={handleFinalize}
-                        disabled={submitting}
+                        disabled={submitting || hasMissingPrice}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary hover:bg-brand-primary-hover text-white py-3.5 font-bold text-sm shadow-md active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                         {submitting ? (

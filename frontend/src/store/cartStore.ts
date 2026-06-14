@@ -29,7 +29,7 @@ interface CartState {
 function computeTotals(items: CartItem[]) {
     return {
         totalItems: items.reduce((acc, i) => acc + i.quantity, 0),
-        totalAmount: items.reduce((acc, i) => acc + i.product.price * i.quantity, 0),
+        totalAmount: items.reduce((acc, i) => acc + (i.product.price ?? 0) * i.quantity, 0),
     };
 }
 

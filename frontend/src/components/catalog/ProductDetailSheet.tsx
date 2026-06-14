@@ -46,14 +46,17 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
   if (!open || !product) return null;
 
   const p = detail ?? product;
-  const totalEstimated = p.price * qty;
+  const canBuy = p.price != null;
+  const totalEstimated = canBuy ? p.price! * qty : null;
 
   function handleAddToCart() {
+    if (!canBuy) return;
     addItem(p.id, qty);
     onClose();
   }
 
   async function handleBuyNow() {
+    if (!canBuy) return;
     setOrdering(true);
     try {
       const { order } = await createOrder(
@@ -62,7 +65,7 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             productId: p.id,
             productName: p.name,
             quantity: qty,
-            unitPrice: p.price,
+            unitPrice: p.price!,
             sku: p.sku,
           }],
         },
@@ -257,7 +260,7 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-base text-slate-900 dark:text-white">Preço</h3>
               <div className="text-right">
-                {p.previousPrice != null && p.previousPrice > p.price && (
+                {p.price != null && p.previousPrice != null && p.previousPrice > p.price && (
                   <div className="flex items-center justify-end gap-2 mb-0.5">
                     <span className="text-slate-400 text-sm line-through">
                       {p.previousPrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
@@ -269,9 +272,11 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
                 )}
                 <span className={cn(
                   "text-2xl font-black",
-                  p.previousPrice != null && p.previousPrice > p.price ? "text-emerald-600" : "text-brand-primary"
+                  p.price != null && p.previousPrice != null && p.previousPrice > p.price ? "text-emerald-600" : "text-brand-primary"
                 )}>
-                  {p.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+                  {p.price != null
+                    ? p.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+                    : "—"}
                 </span>
               </div>
             </div>
@@ -291,11 +296,13 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
         <div className="absolute bottom-0 inset-x-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-10px_20px_rgba(0,0,0,0.06)] flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
             <span className="text-slate-500 text-sm font-medium">Total Estimado</span>
-            <span className="text-slate-900 dark:text-white text-xl font-black">{formatBRL(totalEstimated)}</span>
+            <span className="text-slate-900 dark:text-white text-xl font-black">
+              {totalEstimated != null ? formatBRL(totalEstimated) : "—"}
+            </span>
           </div>
           <button
             onClick={handleBuyNow}
-            disabled={ordering}
+            disabled={ordering || !canBuy}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary hover:bg-brand-primary-hover text-white py-3.5 font-bold text-sm active:scale-[0.98] transition-all disabled:opacity-60"
           >
             {ordering ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle className="w-5 h-5" />}
@@ -303,7 +310,8 @@ export default function ProductDetailSheet({ product, open, onClose }: ProductDe
           </button>
           <button
             onClick={handleAddToCart}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary/10 text-brand-primary py-3 font-bold text-sm hover:bg-brand-primary/20 transition-all active:scale-[0.98]"
+            disabled={!canBuy}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary/10 text-brand-primary py-3 font-bold text-sm hover:bg-brand-primary/20 transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <ShoppingCart className="w-4 h-4" />
             Adicionar ao Carrinho

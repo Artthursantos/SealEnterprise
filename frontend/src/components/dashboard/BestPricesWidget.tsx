@@ -63,6 +63,7 @@ export default function BestPricesWidget() {
       <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-1 md:gap-4">
         {items.map((item, idx) => {
           const isFirst = idx === 0;
+          const canBuy = item.price != null;
 
           return (
             <motion.div
@@ -103,14 +104,15 @@ export default function BestPricesWidget() {
                     {item.storage} {item.color ? `• ${item.color}` : ""}
                   </p>
                   <p className="text-brand-primary text-lg font-bold leading-none mt-1">
-                    {formatBRL(item.price)}
+                    {canBuy ? formatBRL(item.price!) : "—"}
                   </p>
                 </div>
               </div>
 
               <button
-                onClick={() => addItem(item.id, 1)}
-                className="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
+                onClick={() => canBuy && addItem(item.id, 1)}
+                disabled={!canBuy}
+                className="w-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <ShoppingCart className="w-3.5 h-3.5" />
                 Adicionar ao Carrinho

@@ -8,6 +8,7 @@ import { useAuthStore } from "@/store/authStore";
 export default function WelcomeHeader() {
   const prefersReduced = useReducedMotion();
   const user = useAuthStore((s) => s.user);
+  const retailer = useAuthStore((s) => s.retailer);
   const firstName = user?.name?.split(" ")[0] ?? "Olá";
   const hour = new Date().getHours();
   const greeting =
@@ -45,6 +46,15 @@ export default function WelcomeHeader() {
           <span className="text-sm opacity-80">›</span>
         </Link>
       </motion.div>
+
+      {retailer && retailer.statusAprovacao !== "aprovado" && (
+        <div className="mt-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-amber-700 dark:text-amber-300 rounded-2xl px-4 py-3">
+          <p className="text-xs font-bold">Cadastro em análise</p>
+          <p className="text-[11px] mt-0.5">
+            Seus preços ficam disponíveis após aprovação.
+          </p>
+        </div>
+      )}
     </motion.div>
   );
 }

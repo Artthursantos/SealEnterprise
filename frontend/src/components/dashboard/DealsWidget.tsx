@@ -68,9 +68,11 @@ export default function DealsWidget() {
 
       <div className="space-y-3">
         {items.map((item, idx) => {
-          const discount = item.previousPrice
-            ? Math.round(((item.previousPrice - item.price) / item.previousPrice) * 100)
-            : 0;
+          const canBuy = item.price != null;
+          const discount =
+            canBuy && item.previousPrice != null && item.previousPrice > 0
+              ? Math.round(((item.previousPrice - item.price!) / item.previousPrice) * 100)
+              : 0;
 
           return (
             <motion.div
@@ -103,26 +105,29 @@ export default function DealsWidget() {
                   {item.storage} {item.color ? `• ${item.color}` : ""}
                 </p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  {item.previousPrice != null && (
+                  {canBuy && item.previousPrice != null && (
                     <span className="text-slate-400 text-[11px] line-through">
                       {formatBRL(item.previousPrice)}
                     </span>
                   )}
                   <span className="text-emerald-600 font-bold text-sm">
-                    {formatBRL(item.price)}
+                    {canBuy ? formatBRL(item.price!) : "—"}
                   </span>
                 </div>
               </div>
 
               {/* Discount badge + cart */}
               <div className="flex flex-col items-end gap-1.5 flex-shrink-0">
-                <span className="flex items-center gap-0.5 bg-emerald-500/10 text-emerald-600 text-[11px] font-bold px-2 py-0.5 rounded-lg">
-                  <TrendingDown className="w-3 h-3" />
-                  -{discount}%
-                </span>
+                {canBuy && discount > 0 && (
+                  <span className="flex items-center gap-0.5 bg-emerald-500/10 text-emerald-600 text-[11px] font-bold px-2 py-0.5 rounded-lg">
+                    <TrendingDown className="w-3 h-3" />
+                    -{discount}%
+                  </span>
+                )}
                 <button
-                  onClick={() => addItem(item.id, 1)}
-                  className="p-1.5 rounded-lg bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white transition-colors active:scale-90"
+                  onClick={() => canBuy && addItem(item.id, 1)}
+                  disabled={!canBuy}
+                  className="p-1.5 rounded-lg bg-brand-primary/10 text-brand-primary hover:bg-brand-primary hover:text-white transition-colors active:scale-90 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-brand-primary/10 disabled:hover:text-brand-primary"
                 >
                   <ShoppingCart className="w-3.5 h-3.5" />
                 </button>

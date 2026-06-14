@@ -11,15 +11,34 @@ export interface CartItem {
         id: string;
         name: string;
         sku: string;
-        price: number;
+        price: number | null;
         imageUrl: string | null;
         stock: number;
     };
 }
 
+/** Lojista aprovado? (preço único nacional — não depende mais de UF) */
+async function getPricingContext(): Promise<{ approved: boolean }> {
+    const { data } = await supabase.auth.getSession();
+    const userId = data.session?.user?.id;
+    if (!userId) return { approved: false };
+
+    const { data: lojista } = await supabase
+        .from("lojistas")
+        .select("status_aprovacao")
+        .eq("id", userId)
+        .maybeSingle();
+
+    if (!lojista) return { approved: false };
+    const status = (lojista.status_aprovacao as string | null) ?? "pendente";
+    return { approved: status === "aprovado" };
+}
+
 export async function fetchCart(): Promise<CartItem[]> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return [];
+
+    const pricing = await getPricingContext();
 
     const { data, error } = await supabase
         .from("cart_items")
@@ -39,7 +58,8 @@ export async function fetchCart(): Promise<CartItem[]> {
                 id: p.id as string,
                 name: p.name as string,
                 sku: p.sku as string,
-                price: Number(p.price),
+                // Preço único nacional: products.price, visível só p/ lojista aprovado.
+                price: pricing.approved && p.price != null ? Number(p.price) : null,
                 imageUrl: (p.image_url as string | null) || getProductImageUrl(p.sku as string),
                 stock: Number(p.stock),
             },

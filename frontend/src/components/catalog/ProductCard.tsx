@@ -18,6 +18,7 @@ function formatBRL(v: number) {
 }
 
 function getPriceChange(product: Product) {
+  if (product.price == null) return null;
   if (product.previousPrice == null || product.previousPrice === 0) return null;
   if (Math.abs(product.previousPrice - product.price) < 0.01) return null;
   const pct = ((product.price - product.previousPrice) / product.previousPrice) * 100;
@@ -29,9 +30,11 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
   const isLowStock = product.stock > 0 && product.stock <= 10;
   const priceChange = getPriceChange(product);
   const [imgError, setImgError] = useState(false);
+  const canBuy = product.price != null;
 
   function handleAddToCart(e: React.MouseEvent) {
     e.stopPropagation();
+    if (!canBuy) return;
     addItem(product.id, 1);
   }
 
@@ -118,7 +121,7 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
                 ? "text-emerald-600"
                 : "text-brand-primary"
             )}>
-              {product.price > 0 ? formatBRL(product.price) : "—"}
+              {product.price != null && product.price > 0 ? formatBRL(product.price) : "—"}
             </span>
           </div>
         </div>
@@ -128,7 +131,8 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
 
         <button
           onClick={handleAddToCart}
-          className="w-full bg-brand-primary hover:bg-brand-primary-hover text-white font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95"
+          disabled={!canBuy}
+          className="w-full bg-brand-primary hover:bg-brand-primary-hover disabled:hover:bg-brand-primary text-white font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <ShoppingCart className="w-4 h-4" />
           <span className="text-sm">Adicionar</span>

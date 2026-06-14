@@ -21,10 +21,25 @@ export function useAuth() {
     }
 
     async function register(params: {
-        name: string;
         email: string;
         password: string;
-        company?: string;
+        lojista: {
+            cnpj: string;
+            razao_social: string;
+            nome_fantasia: string;
+            inscricao_estadual: string;
+            inscricao_municipal: string | null;
+            cep: string;
+            rua: string;
+            numero: string;
+            complemento: string | null;
+            bairro: string;
+            cidade: string;
+            estado_uf: string;
+            nome_titular: string;
+            email: string;
+            telefone: string;
+        };
     }) {
         const result = await signUp(params);
         return result;
