@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { createClient } from "@/lib/supabase/client";
 import type { UserProfile } from "@/types/user";
+import type { StatusAprovacao } from "@/types/lojista";
 
 export interface AppUser {
     id: string;
@@ -12,18 +13,92 @@ export interface AppUser {
     phone?: string;
 }
 
+type SignUpParams = {
+    email: string;
+    password: string;
+    lojista: {
+        cnpj: string;
+        razao_social: string;
+        nome_fantasia: string;
+        inscricao_estadual: string;
+        inscricao_municipal: string | null;
+        cep: string;
+        rua: string;
+        numero: string;
+        complemento: string | null;
+        bairro: string;
+        cidade: string;
+        estado_uf: string;
+        nome_titular: string;
+        email: string;
+        telefone: string;
+    };
+};
+
+type UserMetadata = Record<string, unknown> & {
+    name?: string;
+    company?: string;
+    phone?: string;
+    lojista?: SignUpParams["lojista"];
+};
+
+async function getOrCreateRetailerContext(params: {
+    supabase: ReturnType<typeof createClient>;
+    userId: string;
+    userMetadata: UserMetadata | null;
+}): Promise<{ estadoUf: string; statusAprovacao: StatusAprovacao } | null> {
+    const { supabase, userId, userMetadata } = params;
+
+    const { data: existing } = await supabase
+        .from("lojistas")
+        .select("estado_uf, status_aprovacao")
+        .eq("id", userId)
+        .maybeSingle();
+
+    if (existing) {
+        return {
+            estadoUf: (existing.estado_uf as string) || "",
+            statusAprovacao: (existing.status_aprovacao as StatusAprovacao) || "pendente",
+        };
+    }
+
+    const lojistaFromMeta = userMetadata?.lojista;
+    if (!lojistaFromMeta) return null;
+
+    const { error: insertError } = await supabase.from("lojistas").insert({
+        id: userId,
+        ...lojistaFromMeta,
+    });
+
+    if (insertError) {
+        // Se já existir (corrida), só tenta ler novamente.
+    }
+
+    const { data: after } = await supabase
+        .from("lojistas")
+        .select("estado_uf, status_aprovacao")
+        .eq("id", userId)
+        .maybeSingle();
+
+    return after
+        ? {
+            estadoUf: (after.estado_uf as string) || "",
+            statusAprovacao: (after.status_aprovacao as StatusAprovacao) || "pendente",
+        }
+        : null;
+}
+
 interface AuthState {
     user: AppUser | null;
     profile: UserProfile | null;
+    retailer: {
+        estadoUf: string;
+        statusAprovacao: StatusAprovacao;
+    } | null;
     loading: boolean;
     setUser: (user: AppUser | null) => void;
     signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-    signUp: (params: {
-        email: string;
-        password: string;
-        name: string;
-        company?: string;
-    }) => Promise<{ error: string | null; confirmed: boolean }>;
+    signUp: (params: SignUpParams) => Promise<{ error: string | null; confirmed: boolean }>;
     signOut: () => Promise<void>;
     loadSession: () => Promise<void>;
 }
@@ -31,6 +106,7 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()((set) => ({
     user: null,
     profile: null,
+    retailer: null,
     loading: true,
 
     setUser: (user) => set({ user }),
@@ -40,11 +116,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
         const { data: { session } } = await supabase.auth.getSession();
 
         if (!session) {
-            set({ user: null, profile: null, loading: false });
+            set({ user: null, profile: null, retailer: null, loading: false });
             return;
         }
 
         const u = session.user;
+        const userMeta = (u.user_metadata ?? {}) as unknown as UserMetadata;
 
         // Busca perfil do Supabase
         const { data: profileData } = await supabase
@@ -64,16 +141,23 @@ export const useAuthStore = create<AuthState>()((set) => ({
             }
             : null;
 
+        const retailer = await getOrCreateRetailerContext({
+            supabase,
+            userId: u.id,
+            userMetadata: userMeta,
+        });
+
         set({
             loading: false,
             user: {
                 id: u.id,
                 email: u.email ?? "",
-                name: profile?.name ?? u.user_metadata?.name ?? "",
+                name: profile?.name ?? userMeta.name ?? "",
                 company: profile?.company,
                 phone: profile?.phone,
             },
             profile,
+            retailer,
         });
     },
 
@@ -86,6 +170,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
         }
 
         const u = data.user;
+        const userMeta = (u.user_metadata ?? {}) as unknown as UserMetadata;
         const { data: profileData } = await supabase
             .from("profiles")
             .select("*")
@@ -103,27 +188,39 @@ export const useAuthStore = create<AuthState>()((set) => ({
             }
             : null;
 
+        const retailer = await getOrCreateRetailerContext({
+            supabase,
+            userId: u.id,
+            userMetadata: userMeta,
+        });
+
         set({
             user: {
                 id: u.id,
                 email: u.email ?? "",
-                name: profile?.name ?? u.user_metadata?.name ?? "",
+                name: profile?.name ?? userMeta.name ?? "",
                 company: profile?.company,
                 phone: profile?.phone,
             },
             profile,
+            retailer,
         });
 
         return { error: null };
     },
 
-    signUp: async ({ email, password, name, company }) => {
+    signUp: async ({ email, password, lojista }) => {
         const supabase = createClient();
         const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: {
-                data: { name, company: company ?? null },
+                data: {
+                    name: lojista.nome_titular,
+                    company: lojista.nome_fantasia ?? null,
+                    phone: lojista.telefone ?? null,
+                    lojista,
+                },
             },
         });
 
@@ -136,6 +233,22 @@ export const useAuthStore = create<AuthState>()((set) => ({
         // Auto-confirm: session exists immediately after signUp
         if (data.session) {
             const u = data.user!;
+            const userMeta = (u.user_metadata ?? {}) as unknown as UserMetadata;
+
+            // Tenta criar perfil e lojista (pode depender de RLS do projeto)
+            await supabase.from("profiles").upsert({
+                id: u.id,
+                name: lojista.nome_titular,
+                company: lojista.nome_fantasia,
+                phone: lojista.telefone,
+                role: "user",
+            });
+
+            await supabase.from("lojistas").insert({
+                id: u.id,
+                ...lojista,
+            });
+
             const { data: profileData } = await supabase
                 .from("profiles")
                 .select("*")
@@ -153,15 +266,22 @@ export const useAuthStore = create<AuthState>()((set) => ({
                 }
                 : null;
 
+            const retailer = await getOrCreateRetailerContext({
+                supabase,
+                userId: u.id,
+                userMetadata: userMeta,
+            });
+
             set({
                 user: {
                     id: u.id,
                     email: u.email ?? "",
-                    name: profile?.name ?? u.user_metadata?.name ?? "",
+                    name: profile?.name ?? userMeta.name ?? "",
                     company: profile?.company,
                     phone: profile?.phone,
                 },
                 profile,
+                retailer,
             });
 
             return { error: null, confirmed: true };
@@ -173,6 +293,6 @@ export const useAuthStore = create<AuthState>()((set) => ({
     signOut: async () => {
         const supabase = createClient();
         await supabase.auth.signOut();
-        set({ user: null, profile: null });
+        set({ user: null, profile: null, retailer: null });
     },
 }));
