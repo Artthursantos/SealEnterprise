@@ -140,6 +140,7 @@ export type Database = {
                     condition: string
                     created_at: string | null
                     fornecedor: string | null
+                    fornecedor_id: string | null
                     id: string
                     image_url: string | null
                     is_active: boolean
@@ -161,6 +162,7 @@ export type Database = {
                     condition?: string
                     created_at?: string | null
                     fornecedor?: string | null
+                    fornecedor_id?: string | null
                     id?: string
                     image_url?: string | null
                     is_active?: boolean
@@ -182,6 +184,7 @@ export type Database = {
                     condition?: string
                     created_at?: string | null
                     fornecedor?: string | null
+                    fornecedor_id?: string | null
                     id?: string
                     image_url?: string | null
                     is_active?: boolean
@@ -195,7 +198,150 @@ export type Database = {
                     storage?: string | null
                     updated_at?: string | null
                 }
+                Relationships: [
+                    {
+                        foreignKeyName: "products_fornecedor_id_fkey"
+                        columns: ["fornecedor_id"]
+                        isOneToOne: false
+                        referencedRelation: "fornecedores"
+                        referencedColumns: ["id"]
+                    },
+                ]
+            }
+            fornecedores: {
+                Row: {
+                    id: string
+                    nome: string
+                    uf: string | null
+                    regime: string | null
+                    cr_icms_pct: number
+                    cr_icms_base_red: number | null
+                    cr_pis_pct: number
+                    cr_cof_pct: number
+                    icms_saida_pct: number
+                    icms_saida_base_red: number | null
+                    pis_saida_pct: number
+                    cof_saida_pct: number
+                    markup_padrao: number | null
+                    created_at: string | null
+                    updated_at: string | null
+                }
+                Insert: {
+                    id?: string
+                    nome: string
+                    uf?: string | null
+                    regime?: string | null
+                    cr_icms_pct?: number
+                    cr_icms_base_red?: number | null
+                    cr_pis_pct?: number
+                    cr_cof_pct?: number
+                    icms_saida_pct?: number
+                    icms_saida_base_red?: number | null
+                    pis_saida_pct?: number
+                    cof_saida_pct?: number
+                    markup_padrao?: number | null
+                    created_at?: string | null
+                    updated_at?: string | null
+                }
+                Update: {
+                    id?: string
+                    nome?: string
+                    uf?: string | null
+                    regime?: string | null
+                    cr_icms_pct?: number
+                    cr_icms_base_red?: number | null
+                    cr_pis_pct?: number
+                    cr_cof_pct?: number
+                    icms_saida_pct?: number
+                    icms_saida_base_red?: number | null
+                    pis_saida_pct?: number
+                    cof_saida_pct?: number
+                    markup_padrao?: number | null
+                    created_at?: string | null
+                    updated_at?: string | null
+                }
                 Relationships: []
+            }
+            produto_precos_historico: {
+                Row: {
+                    id: string
+                    produto_id: string
+                    fornecedor_id: string | null
+                    valor_aquisicao: number
+                    markup_utilizado: number
+                    valor_venda: number
+                    cr_icms: number
+                    cr_pis: number
+                    cr_cof: number
+                    icms_saida: number
+                    pis_saida: number
+                    cof_saida: number
+                    lucro_bruto: number
+                    irpj: number
+                    csll: number
+                    resultado_operacional: number
+                    margem_pct: number
+                    vigente: boolean
+                    criado_em: string | null
+                }
+                Insert: {
+                    id?: string
+                    produto_id: string
+                    fornecedor_id?: string | null
+                    valor_aquisicao: number
+                    markup_utilizado: number
+                    valor_venda: number
+                    cr_icms: number
+                    cr_pis: number
+                    cr_cof: number
+                    icms_saida: number
+                    pis_saida: number
+                    cof_saida: number
+                    lucro_bruto: number
+                    irpj: number
+                    csll: number
+                    resultado_operacional: number
+                    margem_pct: number
+                    vigente?: boolean
+                    criado_em?: string | null
+                }
+                Update: {
+                    id?: string
+                    produto_id?: string
+                    fornecedor_id?: string | null
+                    valor_aquisicao?: number
+                    markup_utilizado?: number
+                    valor_venda?: number
+                    cr_icms?: number
+                    cr_pis?: number
+                    cr_cof?: number
+                    icms_saida?: number
+                    pis_saida?: number
+                    cof_saida?: number
+                    lucro_bruto?: number
+                    irpj?: number
+                    csll?: number
+                    resultado_operacional?: number
+                    margem_pct?: number
+                    vigente?: boolean
+                    criado_em?: string | null
+                }
+                Relationships: [
+                    {
+                        foreignKeyName: "produto_precos_historico_produto_id_fkey"
+                        columns: ["produto_id"]
+                        isOneToOne: false
+                        referencedRelation: "products"
+                        referencedColumns: ["id"]
+                    },
+                    {
+                        foreignKeyName: "produto_precos_historico_fornecedor_id_fkey"
+                        columns: ["fornecedor_id"]
+                        isOneToOne: false
+                        referencedRelation: "fornecedores"
+                        referencedColumns: ["id"]
+                    },
+                ]
             }
             profiles: {
                 Row: {
@@ -223,6 +369,109 @@ export type Database = {
                     role?: string
                 }
                 Relationships: []
+            }
+            lojistas: {
+                Row: {
+                    id: string
+                    cnpj: string
+                    razao_social: string
+                    nome_fantasia: string
+                    inscricao_estadual: string
+                    inscricao_municipal: string | null
+                    cep: string
+                    rua: string
+                    numero: string
+                    complemento: string | null
+                    bairro: string
+                    cidade: string
+                    estado_uf: string
+                    nome_titular: string
+                    email: string
+                    telefone: string
+                    status_aprovacao: string
+                    created_at: string
+                    updated_at: string
+                }
+                Insert: {
+                    id: string
+                    cnpj: string
+                    razao_social: string
+                    nome_fantasia: string
+                    inscricao_estadual: string
+                    inscricao_municipal?: string | null
+                    cep: string
+                    rua: string
+                    numero: string
+                    complemento?: string | null
+                    bairro: string
+                    cidade: string
+                    estado_uf: string
+                    nome_titular: string
+                    email: string
+                    telefone: string
+                    status_aprovacao?: string
+                    created_at?: string
+                    updated_at?: string
+                }
+                Update: {
+                    cnpj?: string
+                    razao_social?: string
+                    nome_fantasia?: string
+                    inscricao_estadual?: string
+                    inscricao_municipal?: string | null
+                    cep?: string
+                    rua?: string
+                    numero?: string
+                    complemento?: string | null
+                    bairro?: string
+                    cidade?: string
+                    estado_uf?: string
+                    nome_titular?: string
+                    email?: string
+                    telefone?: string
+                    status_aprovacao?: string
+                    created_at?: string
+                    updated_at?: string
+                }
+                Relationships: []
+            }
+            tabelas_precos: {
+                Row: {
+                    id: string
+                    estado_uf: string
+                    produto_id: string
+                    preco: number
+                    ativo: boolean
+                    created_at: string
+                    updated_at: string
+                }
+                Insert: {
+                    id?: string
+                    estado_uf: string
+                    produto_id: string
+                    preco: number
+                    ativo?: boolean
+                    created_at?: string
+                    updated_at?: string
+                }
+                Update: {
+                    id?: string
+                    estado_uf?: string
+                    produto_id?: string
+                    preco?: number
+                    ativo?: boolean
+                    created_at?: string
+                    updated_at?: string
+                }
+                Relationships: [
+                    {
+                        foreignKeyName: "tabelas_precos_produto_id_fkey"
+                        columns: ["produto_id"]
+                        isOneToOne: false
+                        referencedRelation: "products"
+                        referencedColumns: ["id"]
+                    }
+                ]
             }
         }
         Views: {

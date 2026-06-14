@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
+import TributacaoTab from "@/components/admin/TributacaoTab";
 
 const supabase = createClient();
 
@@ -47,6 +48,7 @@ const BRAND_OPTIONS = ["Apple", "Samsung", "Motorola", "Xiaomi"];
 const TABS = [
   { id: "geral", label: "Dados Gerais" },
   { id: "precos", label: "Preços" },
+  { id: "tributacao", label: "Tributação" },
   { id: "specs", label: "Ficha Técnica" },
   { id: "imagem", label: "Imagem" },
 ];
@@ -672,6 +674,14 @@ export default function AdminProductEditPage() {
               helpText="Quantidade disponível para venda"
             />
           </div>
+        )}
+
+        {tab === "tributacao" && (
+          <TributacaoTab
+            productId={productId}
+            isNew={isNew}
+            onPriceSaved={(price) => updateField("price", String(price))}
+          />
         )}
 
         {tab === "specs" && (
