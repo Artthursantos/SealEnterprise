@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useAuthStore } from "@/store/authStore";
-import { Eye, EyeOff, ShieldCheck, Truck, MessageCircle, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, Truck, MessageCircle, ArrowRight, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import SealEnterpriseLogo from "@/components/shared/SealEnterpriseLogo";
 
@@ -15,16 +15,20 @@ const trustItems = [
     { Icon: Truck, label: "Entrega para todo o Brasil" },
 ];
 
-export default function LoginPage() {
+function LoginForm() {
     const prefersReduced = useReducedMotion();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const signIn = useAuthStore((s) => s.signIn);
+
+    const confirmado = searchParams.get("confirmado") === "1";
+    const erroParam = searchParams.get("erro");
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(erroParam);
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -71,6 +75,13 @@ export default function LoginPage() {
                             Entre na sua conta para continuar
                         </p>
                     </div>
+
+                    {confirmado && (
+                        <div className="mb-5 flex items-start gap-2 text-xs text-emerald-700 font-medium bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
+                            <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
+                            E-mail confirmado com sucesso! Faça login para continuar.
+                        </div>
+                    )}
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                         {/* Email */}
@@ -172,5 +183,13 @@ export default function LoginPage() {
                 </motion.div>
             </div>
         </div>
+    );
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={null}>
+            <LoginForm />
+        </Suspense>
     );
 }

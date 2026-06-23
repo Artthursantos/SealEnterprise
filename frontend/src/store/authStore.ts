@@ -88,6 +88,62 @@ async function getOrCreateRetailerContext(params: {
         : null;
 }
 
+function mapProfile(row: {
+    id: string;
+    name: string;
+    company: string | null;
+    phone: string | null;
+    role: string | null;
+    created_at: string | null;
+}): UserProfile {
+    return {
+        id: row.id,
+        name: row.name,
+        company: row.company ?? undefined,
+        phone: row.phone ?? undefined,
+        role: row.role ?? "user",
+        createdAt: row.created_at ?? "",
+    };
+}
+
+/**
+ * Lê o perfil do usuário; se ainda não existir (caso típico do cadastro com
+ * confirmação por e-mail, onde o insert não roda no signUp por não haver
+ * sessão), cria a partir dos dados em user_metadata. Idempotente — funciona
+ * com ou sem trigger de criação de perfil no banco.
+ */
+async function getOrCreateProfile(params: {
+    supabase: ReturnType<typeof createClient>;
+    userId: string;
+    userMetadata: UserMetadata | null;
+}): Promise<UserProfile | null> {
+    const { supabase, userId, userMetadata } = params;
+
+    const { data: existing } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
+
+    if (existing) return mapProfile(existing);
+
+    await supabase.from("profiles").upsert({
+        id: userId,
+        name: userMetadata?.name ?? "",
+        company: userMetadata?.company ?? null,
+        phone: userMetadata?.phone ?? null,
+        role: "user",
+    });
+
+    const { data: after } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", userId)
+        .maybeSingle();
+
+    return after ? mapProfile(after) : null;
+}
+
 interface AuthState {
     user: AppUser | null;
     profile: UserProfile | null;
@@ -123,23 +179,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
         const u = session.user;
         const userMeta = (u.user_metadata ?? {}) as unknown as UserMetadata;
 
-        // Busca perfil do Supabase
-        const { data: profileData } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", u.id)
-            .single();
-
-        const profile: UserProfile | null = profileData
-            ? {
-                id: profileData.id,
-                name: profileData.name,
-                company: profileData.company ?? undefined,
-                phone: profileData.phone ?? undefined,
-                role: profileData.role ?? "user",
-                createdAt: profileData.created_at ?? "",
-            }
-            : null;
+        // Busca (ou cria, se ainda não existir) o perfil do usuário.
+        const profile = await getOrCreateProfile({
+            supabase,
+            userId: u.id,
+            userMetadata: userMeta,
+        });
 
         const retailer = await getOrCreateRetailerContext({
             supabase,
@@ -166,6 +211,14 @@ export const useAuthStore = create<AuthState>()((set) => ({
         const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
         if (error || !data.session) {
+            const notConfirmed =
+                error?.code === "email_not_confirmed" ||
+                error?.message?.toLowerCase().includes("email not confirmed");
+            if (notConfirmed) {
+                return {
+                    error: "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada (e o spam).",
+                };
+            }
             return { error: "E-mail ou senha inválidos." };
         }
 
@@ -211,10 +264,15 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
     signUp: async ({ email, password, lojista }) => {
         const supabase = createClient();
+        const emailRedirectTo =
+            typeof window !== "undefined"
+                ? `${window.location.origin}/auth/callback?next=/dashboard`
+                : undefined;
         const { data, error } = await supabase.auth.signUp({
             email,
             password,
             options: {
+                emailRedirectTo,
                 data: {
                     name: lojista.nome_titular,
                     company: lojista.nome_fantasia ?? null,
