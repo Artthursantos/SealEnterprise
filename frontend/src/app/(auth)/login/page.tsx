@@ -112,6 +112,15 @@ export default function LoginPage() {
                             </div>
                         </div>
 
+                        <div className="flex justify-end -mt-1">
+                            <Link
+                                href="/recuperar-senha"
+                                className="text-xs font-semibold text-brand-primary hover:underline"
+                            >
+                                Esqueceu a senha?
+                            </Link>
+                        </div>
+
                         <AnimatePresence>
                             {error && (
                                 <motion.p
